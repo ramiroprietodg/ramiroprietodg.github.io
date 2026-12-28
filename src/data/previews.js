@@ -40,11 +40,11 @@ export const previews = {
     { src: 'Almada%20Estudio%20Juridico/web/carpeta.jpg' },
   ],
   griffe: [
-    { art: 'Camiseta Training' },
-    { art: 'Entrená como jugás' },
-    { src: 'Griffe/web/post-remera.jpg' },
+    { art: 'Del boceto a la cancha' },
     { art: 'Temporada 2025' },
-    { art: 'Bolsa de envío', llena: true },
+    { src: 'Griffe/web/post-remera.jpg' },
+    { art: 'Kits para running clubs' },
+    { art: 'Telas · portada' },
   ],
   popurri: [
     { src: 'popurri/web/poster-pussine.jpg' },

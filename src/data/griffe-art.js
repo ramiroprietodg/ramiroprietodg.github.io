@@ -268,3 +268,33 @@ export const stickers = piece(1200, 800, petroleo, 'Stickers', '3/2', `
   <g transform="rotate(6 860 260)">${seal(860, 260, 190, blanco)}${lines(S, 860, 240, 56, ['Crea tu', 'historia'], 58, { a: 'middle' })}</g>
   <g transform="rotate(-14 420 620)">${oval(420, 620, 260, 110, 0, negro)}${I(420, 632, 34, '&gt; TRABAJEMOS JUNTOS &lt;', { a: 'middle', c: fluor })}</g>
   <g transform="rotate(10 920 620)">${pill(740, 560, 360, 120, fluor)}${X(920, 640, 50, 'BS. AS.', { a: 'middle' })}</g>`);
+
+// ── Piezas vivas (cuadros animados del mural, tipo GIF): las mismas composiciones, en movimiento. Clases con prefijo gv-.
+const viva = (alt, ratio, w, h, bg, css, body) => ({ alt, ratio, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><style>.gv-spin,.gv-osc,.gv-pop{transform-box:fill-box;transform-origin:center}.gv-spin{animation:gvSpin 9s steps(54) infinite}.gv-osc{animation:gvOsc 1.6s steps(5) infinite alternate}@keyframes gvSpin{to{transform:rotate(360deg)}}@keyframes gvOsc{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}${css}</style><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>` });
+export const vivas = {
+  // "Crea tu historia" (original de Ramiro): las palabras entran de a una y el sello gira
+  historia: viva('Crea tu historia', '4/5', 1080, 1350, gris, `.gv-h{animation:gvH 5s steps(1) infinite}.gv-h2{animation-name:gvH2}.gv-h3{animation-name:gvH3}@keyframes gvH{0%{opacity:0}6%,100%{opacity:1}}@keyframes gvH2{0%{opacity:0}14%,100%{opacity:1}}@keyframes gvH3{0%{opacity:0}22%,100%{opacity:1}}`,
+    `${S(52, 372, 300, 'Crea', { cls: 'gv-h' })}${S(52, 718, 300, 'tu', { cls: 'gv-h gv-h2' })}${S(40, 1072, 300, 'Historia', { cls: 'gv-h gv-h3' })}
+    <g class="gv-spin">${seal(486, 556, 208, fluor)}</g>${lines(N, 486, 482, 62, ['PRENDAS', 'QUE HABLAN', 'POR SÍ', 'MISMAS'], 60, { a: 'middle' })}
+    <g class="gv-osc">${oval(808, 756, 254, 122, -28, petroleo)}${lines(S, 808, 716, 41, ['Cuidamos Cada Detalle', 'Para Que El Resultado', 'Hable Por Vos.'], 50, { a: 'middle', c: blanco, tr: 'rotate(-28 808 756)' })}</g>`),
+  temporada: viva('Temporada 2025', '4/5', 1080, 1350, petroleo, `.gv-y{animation:gvY 1.2s steps(1) infinite}.gv-w{animation-delay:-.6s}@keyframes gvY{0%{fill:#fff}50%{fill:${fluor}}}`,
+    `${ph('corredor-atardecer', 0, 0, 1080, 1350, petroleo, 0.8)}${star(1040, 120, 330, 210, 18, fluor, 6)}${logo(70, 76, 250, 'blanco')}
+    ${X(66, 1010, 100, 'TEMPORADA', { c: fluor, cls: 'gv-y gv-w' })}${X(66, 1180, 200, '2025', { c: blanco, cls: 'gv-y' })}${I(70, 1250, 34, '&gt; NUEVA LÍNEA TRAINING &lt;', { c: blanco, ls: 2 })}`),
+  // Checklist (idea de un posteo real de la cuenta @griffe_ind): los botones se prenden de a uno
+  checklist: viva('Checklist para un entrenamiento perfecto', '4/5', 1080, 1350, negro, `.gv-k{animation:6s steps(1) infinite}${[0, 1, 2, 3].map((i) => `.gv-k${i}{animation-name:gvK${i}}.gv-p${i}{animation-name:gvP${i}}@keyframes gvK${i}{0%{fill:#ffffff40}${10 + i * 13}%,100%{fill:${fluor}}}@keyframes gvP${i}{0%{transform:none}${10 + i * 13}%,100%{transform:translateX(58px)}}`).join('')}`,
+    `<g style="filter:brightness(1.5)">${ph('gimnasio-barra', 0, 0, 1080, 1350, petroleo, 0.6, 'xMaxYMid')}</g><rect width="1080" height="1350" fill="${petroleo}" opacity=".35"/>${logo(66, 70, 230, 'blanco')}
+    ${X(62, 420, 80, 'ENTRENAMIENTO', { c: blanco })}${X(62, 580, 126, 'PERFECTO', { c: blanco })}
+    <g transform="rotate(-3 330 455)"><rect x="66" y="434" width="470" height="58" fill="${fluor}"/>${I(90, 474, 32, 'CHECKLIST PARA UN')}</g>
+    ${['TRABAJO DURO', 'MANTENER CONSTANCIA', 'RESISTENCIA FÍSICA', 'INDUMENTARIA GRIFFE'].map((w, i) => `<rect x="66" y="${740 + i * 128}" width="134" height="76" rx="38" class="gv-k gv-k${i}" fill="${fluor}"/><circle cx="104" cy="${778 + i * 128}" r="29" fill="${blanco}" stroke="${negro}" stroke-opacity=".15" stroke-width="2" class="gv-k gv-p${i}"/>${I(236, 794 + i * 128, 44, w, { c: blanco })}`).join('')}`),
+};
+
+// Posteos nuevos con frases reales de la cuenta @griffe_ind, llevados al sistema de la marca (petróleo, flúor, itálica expandida)
+export const cuenta = {
+  atleta: post(negro, 'Sos un atleta, entrená como uno', `<rect width="1080" height="1350" fill="${petroleo}"/><image href="${W}/fotos/atleta-largada.jpg" x="0" y="-260" width="1080" height="1620" style="filter:grayscale(1) brightness(1.35);mix-blend-mode:screen"/><defs><linearGradient id="gcA" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="${petroleo}" stop-opacity="0"/><stop offset=".74" stop-color="${petroleo}"/></linearGradient></defs><rect width="1080" height="1350" fill="url(#gcA)"/>${star(1010, 170, 270, 170, 18, fluor, 6)}${logo(66, 70, 230, 'blanco')}
+    ${X(60, 1050, 158, 'SOS UN', { c: blanco })}${X(60, 1196, 158, 'ATLETA', { c: fluor })}${I(66, 1270, 34, '&gt; ENTRENÁ COMO UNO &lt;', { c: blanco, ls: 2 })}`),
+  comodo: post(fluor, 'Si estás cómodo, lo demás fluye', `<defs><clipPath id="gcO"><ellipse cx="540" cy="700" rx="640" ry="330" transform="rotate(-18 540 700)"/></clipPath></defs>
+    <g clip-path="url(#gcO)">${ph('corredores-movimiento', -120, 60, 1320, 1320, petroleo, 0.6)}</g>
+    ${X(60, 190, 126, 'SI ESTÁS')}${X(60, 312, 126, 'CÓMODO,')}${S(430, 1170, 150, 'lo demás', {})}${S(640, 1290, 150, 'fluye.', {})}${logo(66, 1180, 230, 'negro')}`),
+  moverte: piece(1900, 1000, petroleo, 'Hecho para moverte', '19/10', `${ph('corredor-ruta', -60, -270, 2850, 1309, petroleo, 0.78)}
+    ${X(80, 420, 170, 'HECHO', { c: blanco })}${X(80, 582, 170, 'PARA', { c: blanco })}${X(80, 744, 170, 'MOVERTE', { c: fluor })}${I(88, 830, 38, 'Elevamos tu imagen y rendimiento', { c: blanco })}${logo(1560, 820, 260, 'blanco')}`),
+};

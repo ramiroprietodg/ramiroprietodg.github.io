@@ -567,15 +567,12 @@ ul.pgrid.mrow { display: flex; gap: clamp(10px, 1.2vw, 18px); padding-inline: va
 .cs-iso__b.is-jelly .cs-iso__m { animation: jelly .8s var(--ease); }
 @keyframes jelly { 15% { scale: 1.18 .82; } 35% { scale: .86 1.14; } 55% { scale: 1.07 .93; } 75% { scale: .97 1.03; } }
 /* Tipografía para probar */
-.cs-page .cs-t.cs-type { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(16px, 2vw, 32px); padding: clamp(18px, 2.2vw, 34px); background: #fff; color: var(--k-marron, var(--ink)); }
+.cs-page .cs-t.cs-type { display: grid; padding: clamp(18px, 2.2vw, 34px); background: #fff; color: var(--k-marron, var(--ink)); }
 .cs-type__l { display: grid; align-content: space-between; gap: 14px; min-width: 0; }
 .cs-type__k { display: grid; gap: 4px; font-size: 13px; }
 .cs-type__k b { font-weight: 600; }
 .cs-type__img { width: 112%; max-width: none; margin-left: -6%; object-fit: contain; }
 .cs-type__abc { font: var(--k-tw, 700) clamp(13px, 1.05vw, 16px)/1.5 var(--k-tf, Poppins), var(--f-body); color: var(--k-azul, var(--ink)); word-spacing: .2em; }
-.cs-type__try { display: grid; align-content: stretch; grid-template-rows: auto 1fr; gap: 10px; padding: clamp(14px, 1.6vw, 22px); border-radius: 12px; background: var(--k-crema, var(--accent-tint)); cursor: text; }
-.cs-type__try span { font: 500 12px/1 var(--f-body); text-transform: uppercase; letter-spacing: .04em; }
-.cs-type__try textarea { width: 100%; min-height: 0; border: 0; padding: 0; resize: none; background: none; color: var(--k-azul, var(--ink)); font: var(--k-tw, 700) clamp(30px, 3.4vw, 58px)/1.02 var(--k-tf, Poppins), var(--f-body); outline: none; }
 /* Identidad como escena (identityBoard: Pasitos): cinco cards en dos filas (logo + paleta + isotipo / formas + tipografía), con el mismo espacio entre todas.
    Regla: sobre blanco, dibujo azul; sobre color, dibujo blanco. */
 .idn { height: 320svh; }
@@ -763,6 +760,7 @@ ul.pgrid.mrow { display: flex; gap: clamp(10px, 1.2vw, 18px); padding-inline: va
 .cs-cars__b { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; outline: 2px solid transparent; outline-offset: 3px; opacity: .6; transition: opacity .3s, outline-color .3s, scale .45s var(--ease); }
 .cs-cars__b:hover { opacity: 1; scale: 1.04; }
 .cs-cars__b.is-on { opacity: 1; outline-color: var(--ink); }
+@media (min-width: 1025px) { .cs-cars.is-solo { align-items: center; } .is-solo .cs-cars__list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; } .is-solo .cs-cars__list li { grid-column: span 2; } .is-solo .cs-cars__list li:nth-child(4) { grid-column: 2 / span 2; } }
 
 /* Historias dentro de un iPhone con isla dinámica (hecho con CSS) */
 /* --pw: ancho del iPhone; las miniaturas (5 columnas × 3 filas, con escalonado) ocupan la misma altura que el teléfono */
@@ -1616,3 +1614,47 @@ body:has(.cs-hero) .hdr > *, body:has(.cs-hero) .hdr::before { animation: csFade
 .cs-page.cs-motion .hs__it[data-rise]:not(.is-seen) { translate: 0 60px; }
 .js .hs__it.is-in:nth-child(odd) { translate: 0 -18px; } .js .hs__it.is-in:nth-child(even) { translate: 0 18px; }
 @media (max-width: 760px) { .js .hs__it.is-in:nth-child(odd) { translate: 0 -8px; } .js .hs__it.is-in:nth-child(even) { translate: 0 8px; } }
+
+/* Mural (showcase.mural): casos con pocas piezas, en filas parejas sin recortes. */
+.mur { --g: clamp(10px, 1.2vw, 18px); display: grid; gap: var(--g); padding-top: clamp(20px, 3vw, 48px); }
+.mur__r { display: flex; align-items: flex-start; gap: var(--g); }
+.mur__i { flex: var(--fr) 1 0; min-width: 0; aspect-ratio: var(--fr); }
+.mur__i > .cs-t { width: 100%; height: 100%; aspect-ratio: auto; }
+.mur__r.is-strip { gap: 0; border-radius: var(--r); overflow: hidden; }
+.mur__r.is-strip .cs-t { border-radius: 0; }
+.mur .xb__swing { width: min(50%, 300px); }
+.mur .cs-cap, .mur .cs-board__hint { display: none; }
+@media (max-width: 760px) {
+  .mur__r { flex-wrap: wrap; }
+  .mur__i { flex: 1 0 calc(50% - var(--g)); }
+  .mur__r.is-2 > .mur__i, .mur__r.is-3 > :first-child, .mur__r.is-5 > :first-child { flex-basis: 100%; }
+  .mur__i:has(> .cs-logos) { aspect-ratio: 4 / 3; } .mur__i:has(> .cs-pal) { aspect-ratio: 2 / 1; }
+  .mur__i--tipo { aspect-ratio: auto; }
+  .mur__r.is-strip .mur__i { flex-basis: 50%; } .mur__r.is-strip > :first-child { flex-basis: 100%; }
+}
+/* Cuadros vivos: piezas que se alternan a corte, como un GIF */
+.fr__f { position: absolute; inset: 0; visibility: hidden; } .fr__f.is-on { visibility: visible; }
+.fr__f .media { width: 100%; height: 100%; object-fit: cover; }
+
+/* Escena de Griffe (replica/js/griffe-scene.js): fijada mientras se scrollea */
+.gs { position: relative; height: 640svh; }
+.gs__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.gs__cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gs__tag { position: absolute; perspective: 1600px; visibility: hidden; } .gs__tag.is-on { visibility: visible; }
+.gs__tag::before { content: ""; position: absolute; left: calc(50% - 1.5px); bottom: 92%; z-index: 2; width: 3px; height: 100vh; background: #11190C; }
+.gs__tag .xb__card { height: 100%; margin: 0; }
+.gs__t { position: absolute; left: 0; right: 0; bottom: clamp(22px, 5svh, 52px); margin: 0; text-align: center; font: italic 700 clamp(26px, 3vw, 44px)/1.1 var(--f-serif); opacity: 0; translate: 0 10px; transition: opacity .3s, translate .4s var(--ease); pointer-events: none; }
+.gs__t.is-on { opacity: 1; translate: 0 0; }
+@media (max-width: 760px) { .gs { height: 560svh; } .gs__t.is-mid { bottom: 24svh; } } /* is-mid: sobre el flúor, no sobre los rayos */
+
+/* Marca que se pinta con la paleta de al lado (showcase.marca) */
+.cs-page .cs-t.mk { contain: strict; position: relative; display: block; padding: 0; border: 0; overflow: hidden; background: var(--mb); cursor: pointer; }
+.mk__rays { position: absolute; inset: -8%; transition: translate .5s var(--ease); }
+.mk__rays svg { width: 100%; height: 100%; display: block; overflow: visible; animation: mkGira 5s steps(24) infinite; }
+.mk__rays polygon { fill: var(--mr); }
+.mk__logo { position: absolute; inset: 0; margin: auto; width: 56%; aspect-ratio: 836 / 327; background: var(--ml); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: translate .5s var(--ease); }
+@keyframes mkGira { to { transform: rotate(20deg); } }
+.cs-pal__c.is-open { flex-grow: 2.4; } .mur:has(.mk) .cs-pal__c.is-on span::before { content: none; }
+.mur:has(.mk) .cs-pal:hover .cs-pal__c.is-open:not(:hover) { flex-grow: 1; }
+html.lite .mk__rays svg { animation: none; } /* Firefox redibuja todo en cada paso */
+@media (prefers-reduced-motion: reduce) { .mk__rays svg { animation: none; } }

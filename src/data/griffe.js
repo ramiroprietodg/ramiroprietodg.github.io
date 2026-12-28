@@ -7,7 +7,8 @@ const W = '/assets/projects/Griffe/web';
 const img = (path, alt, ratio, extra = {}) => ({ src: `${W}/${path}`, alt, ratio, ...extra });
 const F = (n, c) => `${W}/formas/${n}-${c}.svg`;
 const LR = '836/327'; // proporción del logo recortado
-import { P, posts as N, carousels, stories, reels, camisetas, camisetaFlip, hangtag, etiquetaCuello, bolsa, stickers } from './griffe-art.js'; // piezas nuevas en SVG
+import { P, posts as N, carousels, hangtag, vivas, cuenta } from './griffe-art.js'; // piezas nuevas en SVG
+const telas = carousels.find((c) => c.title === 'Telas para cada deporte').slides;
 
 // Colores por función en la página (mismas claves que Pasitos: azul = principal, celeste = acento claro, naranja = etiquetas,
 // marron = texto, crema = fondo claro de las cards).
@@ -35,7 +36,7 @@ export const griffe = {
 
   showcase: {
     year: '2025',
-    handle: 'griffe.ar',
+    handle: 'griffe_ind',
     place: 'Buenos Aires',
     colors: C,
     font: { family: 'Archivo', weight: 900 }, // tipografía de la card "Probá la tipografía" (en lugar de PP Agrandir)
@@ -82,49 +83,22 @@ export const griffe = {
       ],
       symbol: img('logo-blanco.png', 'Logo', LR, { bg: P.petroleo }),
       shapes: ['rayos', 'sello', 'ovalo', 'flechas', 'chevron'].map((s) => ({ src: F(s, 'negro'), alt: 'Recurso de marca', ratio: '1/1' })),
-      // Fila extra del bento: el logo en sus aplicaciones (estallido, bordado y remera)
-      extra: [
-        img('logo-rayos.jpg', 'Logo sobre el estallido', '1/1', { c: 4, r: 6 }),
-        img('post-bordado.jpg', 'Versión bordada', '4/5', { c: 4, r: 6 }),
-        img('post-remera.jpg', 'Sobre remera negra', '4/5', { c: 4, r: 6 }),
-      ],
     },
-    // Redes (mismos módulos que Pasitos). Los posteos originales se mezclan con propuestas nuevas en SVG con el sistema de la marca.
-    texts: {
-      posts: 'Lanzamientos, frases, producto y comunidad: el estallido, el sello y la serif itálica arman cada pieza.',
-      carousels: 'Proceso de trabajo, guía de telas y personalización del kit. Deslizá como en Instagram o elegí otro carrusel.',
-      stories: 'Cuenta regresiva, encuesta, taller, producto, preguntas y cierre. Tocá los costados para avanzar; mantené apretado para pausar.',
-    },
-    posts: [
-      img('post-somos.jpg', 'Somos Griffe', '4/5'), N.temporada, img('post-historia.jpg', 'Crea tu historia', '4/5'), N.equipo,
-      img('post-remera.jpg', 'Logo sobre remera', '4/5'), N.camiseta, N.hecho, img('post-logo.jpg', 'Logo', '4/5'),
-      N.boceto, N.running, img('post-bordado.jpg', 'Logo bordado', '4/5'), N.tecnicas, N.frase,
-    ],
-    carousels,
-    stories,
-    // Secciones propias del proyecto (después de Historias). Ver blockItem en replica/js/showcase.js.
-    blocks: [
-      {
-        title: 'Reels', text: 'Piezas en movimiento: el estallido arma la marca, la camiseta se personaliza y el manifiesto en tres palabras.',
-        items: reels.map((r) => ({ ...r, reel: true, c: 4, r: 9, cm: 2 })),
-      },
-      {
-        title: 'Prendas', text: 'La camiseta de la línea Training en los cuatro colores de la marca, y el frente y la espalda personalizados.',
-        items: [
-          { variants: camisetas, alt: 'Camiseta', ratio: '6/5', c: 8, r: 8, hint: 'Elegí el color · mové el mouse' },
-          { flip: [camisetaFlip.front, camisetaFlip.back], alt: 'Camiseta frente y espalda', ratio: '7/10', c: 4, r: 8, bg: P.negro, strap: 'width:3px;background-color:#11190C' },
-          img('fotos/corredor-ruta.jpg', 'Running', '1600/735', { c: 12, r: 5 }),
-        ],
-      },
-      {
-        title: 'Etiquetas y packaging', text: 'La marca también en los detalles: etiqueta colgante, etiqueta de cuello, bolsa de envío y stickers.',
-        items: [
-          { flip: [hangtag.front, hangtag.back], alt: 'Etiqueta colgante', ratio: '7/10', c: 4, r: 8, bg: '#F1F1EF', strap: 'width:3px;background-color:#11190C' },
-          { ...bolsa, c: 8, r: 8, fit: 'meet', bg: '#F1F1EF' },
-          { ...etiquetaCuello, c: 6, r: 5, fit: 'meet', bg: '#11190C' },
-          { ...stickers, c: 6, r: 5, fit: 'meet', bg: '#084D6E' },
-        ],
-      },
+    // Experiencia: una escena con scroll (replica/js/griffe-scene.js) donde el logo se dibuja, se borda, se estampa y termina en
+    // la etiqueta; después, un mural de cuadros vivos con las piezas que eligió Ramiro (28/12/2026).
+    // Lo que quedó afuera (historias, reels, prendas, bolsa, etc.) sigue en griffe-art.js hasta la limpieza final.
+    scene: hangtag,
+    // Planteo de marca: logo sobre el estallido, pintado con el color de la paleta que está abierto al lado (mismo orden que palette).
+    marca: { logo: `${W}/logo-blanco.png`, combos: [ // [fondo, rayos, logo]
+      [P.negro, P.petroleo, P.fluor], [P.petroleo, P.fluor, P.negro], [P.fluor, P.negro, P.fluor], [P.blanco, P.petroleo, P.blanco],
+    ] },
+    // Orden pensado para que no se toquen (al lado ni arriba/abajo) dos piezas del mismo tipo: foto petróleo, fondo flúor, serif sobre gris, logo solo.
+    mural: [
+      ['marca', 'paleta'],
+      [vivas.temporada, vivas.historia, cuenta.comodo],
+      [{ frames: ['post-remera', 'post-bordado'].map((n) => img(`${n}.jpg`, 'Logo', '4/5')), alt: 'El logo estampado y bordado', ratio: '4/5', ms: 1800 }, cuenta.moverte],
+      [vivas.checklist, img('post-somos.jpg', 'Somos Griffe', '4/5'), { frames: telas, alt: 'Telas para cada deporte', ratio: '4/5', ms: 1600 }],
+      [N.boceto, cuenta.atleta, { flip: [hangtag.front, hangtag.back], fr: 0.8, bg: P.negro, strap: true }, N.running],
     ],
   },
 };
