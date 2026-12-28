@@ -4,13 +4,13 @@
 const W = '/assets/projects/Pasitos/web';
 const O = (p) => encodeURI(`/assets/projects/Pasitos/${p}`); // originales (nombres con espacios y tildes)
 const img = (path, alt, ratio, extra = {}) => ({ src: `${W}/${path}`, alt, ratio, ...extra });
-const vid = (path, alt, ratio = '9/16') => ({ type: 'video', src: O(path), alt, ratio });
+const vid = (path, alt, ratio = '9/16') => ({ type: 'video', src: O(path), alt, ratio, poster: O(`web/video/portada/${path.startsWith('web/') ? path.split('/').pop().replace('.mp4', '') : 'gif-comunicacion'}.webp`) });
 const slides = (dir, n, title) => Array.from({ length: n }, (_, k) => img(`carruseles/${dir}/${String(k + 1).padStart(2, '0')}.jpg`, `${title} · ${k + 1}/${n}`, '4/5'));
 // Carrusel: carpeta, cantidad de slides, título, texto (pie de la publicación) y números (inventados) de
 // me gusta, comentarios, compartidos y enviados.
 const car = (dir, n, title, text, stats) => ({ title, text, stats, slides: slides(dir, n, title) });
 
-const C = { azul: '#7796BD', celeste: '#AAC3E4', naranja: '#E7641E', marron: '#332B1D', crema: '#EBEBDF' };
+const C = { azul: '#7796BD', celeste: '#AAC3E4', naranja: '#E7641E', marron: '#332B1D', crema: '#EBEBDF', amarillo: '#FFD766', verde: '#A6C840', rosa: '#DF6A9E', violeta: '#79519C' };
 
 export const pasitos = {
   sector: 'Espacio especializado en tartamudez',
@@ -20,10 +20,10 @@ export const pasitos = {
   ],
   services: ['Identidad visual', 'Social Media', 'Contenido para redes', 'Papelería y aplicaciones', 'Stickers'],
   palette: [
-    { name: 'Azul', value: C.azul }, { name: 'Celeste', value: C.celeste }, { name: 'Naranja', value: C.naranja },
-    { name: 'Marrón', value: C.marron }, { name: 'Crema', value: C.crema },
+    { name: 'Azul', value: C.azul }, { name: 'Celeste', value: C.celeste }, { name: 'Verde', value: C.verde }, { name: 'Amarillo', value: C.amarillo },
+    { name: 'Naranja', value: C.naranja }, { name: 'Rosa', value: C.rosa }, { name: 'Violeta', value: C.violeta },
   ],
-  typography: [{ family: 'Gueta Bold', role: 'Titulares' }, { family: 'Ubuntu Bold', role: 'Textos' }],
+  typography: [{ family: 'Neulis Cursive Bold', role: 'Titulares y detalles' }, { family: 'Poppins', role: 'Textos' }],
   // Tarjeta del proyecto (Home / Trabajos) y tiras de imágenes.
   logo: img('marca/pasitos-isotipo-azul.png', 'Isotipo Pasitos', '705/1070', { fit: 'contain' }),
   mockups: [img('papeleria/03-poster-pasitos-001.jpg', 'Afiche "Amar sin corregir"', '1300/1838')],
@@ -67,6 +67,16 @@ export const pasitos = {
       tagline: 'Hablar sin miedo',
     },
     branding: {
+      // Con `board`, Identidad es una escena de cinco cards (logo, paleta, formas, tipografía, isotipo) que la O del logo va
+      // llenando a saltos (identityBoard en showcase.js). Los colores salen de `palette`.
+      board: {
+        dir: `${W}/marca`,
+        shapes: [['recurso-1.png', 'amarillo'], ['recurso-2.png', 'verde'], ['recurso-3.png', 'naranja'], ['recurso-4.png', 'rosa'], ['recurso-5.png', 'celeste']],
+        type: [
+          { name: 'Neulis Cursive Bold', role: 'Titulares y detalles', masks: ['neulis-aa.svg'] }, // en contornos: es de Adobe Fonts y el archivo no se puede publicar
+          { name: 'Poppins', role: 'Textos' },
+        ],
+      },
       versions: [
         img('marca/imagotipo-azul.png', 'Imagotipo', '1058/298', { bg: C.crema }),
         img('marca/imagotipo-blanco.png', 'Sobre azul', '1058/298', { bg: C.azul }),
@@ -78,18 +88,19 @@ export const pasitos = {
       pattern: { src: `${W}/marca/imagotipo-azul.png`, alt: 'Patrón de marca', bg: '#fff' },
       shapes: ['recurso-1', 'recurso-2', 'recurso-3', 'recurso-4', 'recurso-5'].map((s) => img(`marca/${s}.png`, 'Forma de marca', '1/1')),
     },
+    // Orden mezclado a propósito: que no queden juntos dos posteos parecidos (hojas de cuaderno, rosas, azules, estrella).
     posts: [
       img('posteos/no-tenes-que-tener-todo-resuelto-hoy.jpg', 'No tenés que tener todo resuelto hoy', '4/5'),
-      img('posteos/hablar-no-es-lineal-monopoly.jpg', 'Hablar no es lineal', '4/5'),
-      img('posteos/bingo-de-mitad-de-ano.jpg', 'Bingo de mitad de año', '4/5'),
       vid('posteos/GIF comunicación efectiva-Recuperado.mp4', 'Comunicación efectiva (GIF)', '4/5'),
-      img('posteos/emociones-que-pueden-co-existir.jpg', 'Emociones que pueden coexistir', '4/5'),
-      img('posteos/creencias.jpg', 'Creencias', '4/5'),
-      img('posteos/creencias-3.jpg', '"Ya se le va a pasar"', '4/5'),
-      img('posteos/pronostico-interno-2-01.jpg', 'Pronóstico interno', '4/5'),
+      img('posteos/bingo-de-mitad-de-ano.jpg', 'Bingo de mitad de año', '4/5'),
       img('posteos/infografia-v2.jpg', 'Infografía', '4/5'),
+      img('posteos/creencias.jpg', 'Creencias', '4/5'),
+      img('posteos/pronostico-interno-2-01.jpg', 'Pronóstico interno', '4/5'),
       img('posteos/logros-de-pacientes-02.jpg', 'Logros de pacientes', '4/5'),
+      img('posteos/hablar-no-es-lineal-monopoly.jpg', 'Hablar no es lineal', '4/5'),
       img('posteos/como-seguir.jpg', '¿Cómo seguir?', '4/5'),
+      img('posteos/creencias-3.jpg', '"Ya se le va a pasar"', '4/5'),
+      img('posteos/emociones-que-pueden-co-existir.jpg', 'Emociones que pueden coexistir', '4/5'),
       img('posteos/sopa-de-letras.jpg', 'Sopa de letras', '4/5'),
     ],
     // Textos provisorios (pie de cada publicación): corregir a gusto.
@@ -112,17 +123,17 @@ export const pasitos = {
     ],
     stories: [
       img('historias/atencion-integral.jpg', 'Atención integral', '9/16'),
-      vid('Historias/antes-de-hablar-ya-te-imaginaste-lo-peor.mp4', 'Antes de hablar ya te imaginaste lo peor'),
+      vid('web/video/antes-de-hablar.mp4', 'Antes de hablar ya te imaginaste lo peor'),
       img('historias/como-te-sentis-hoy.jpg', '¿Cómo te sentís hoy?', '9/16'),
       img('historias/historia-sims.jpg', 'Historia Sims', '9/16'),
-      vid('Historias/Testimonios FONO.mp4', 'Testimonios'),
+      vid('web/video/testimonios.mp4', 'Testimonios'),
       img('historias/por-que-no-terminar-sus-frases.jpg', '¿Por qué no terminar sus frases?', '9/16'),
       img('historias/guia-rapida-buen-oyente.jpg', 'Guía rápida del buen oyente', '9/16'),
       vid('web/video/que-logro.mp4', '¿Qué logro te gustaría desbloquear?'),
       img('historias/mes-de-la-concientizacion-1.jpg', 'Mes de la concientización', '9/16'),
       img('historias/preguntas-frecuentes.jpg', 'Preguntas frecuentes', '9/16'),
       img('historias/03-preguntas-frecuentes.jpg', 'Preguntas frecuentes · 3', '9/16'),
-      vid('Historias/Repasar Conversaciones.mp4', 'Repasar conversaciones'),
+      vid('web/video/repasar-conversaciones.mp4', 'Repasar conversaciones'),
       img('historias/4-spoiler-pensamientos-sobre-tartamudez.jpg', 'Spoiler: pensamientos sobre tartamudez', '9/16'),
       img('historias/queremos-compartir-vivencias-realesmesa-de-trabajo-1.jpg', 'Vivencias reales', '9/16'),
       img('historias/vuelta-al-cole.jpg', 'Vuelta al cole', '9/16'),
@@ -139,12 +150,12 @@ export const pasitos = {
       vid('web/video/creencias.mp4', 'Creencias sobre la tartamudez'),
       vid('web/video/arte-de-comunicar.mp4', 'El arte de comunicar'),
       vid('web/video/hablar-fluido.mp4', 'Hablar fluido'),
-      vid('Reels/Tartartamudez explicada por pasitos.mp4', 'La tartamudez explicada por Pasitos'),
+      vid('web/video/tartamudez-explicada.mp4', 'La tartamudez explicada por Pasitos'),
     ],
     print: {
       posters: [1, 2, 3].map((n) => img(`papeleria/0${n}-poster-pasitos-001.jpg`, `Afiche ${n}`, '1300/1838')),
       folder: img('papeleria/carpeta-informe-a3-001.jpg', 'Carpeta de informes A3', '2000/1414'),
-      mug: img('papeleria/taza-pasitos.png', 'Taza', '1400/1209'),
+      mug: img('papeleria/taza-pasitos.webp', 'Taza', '1400/1209'),
       // Tarjeta personal: datos de ejemplo (solo el Instagram es real).
       card: {
         logo: `${W}/marca/imagotipo-blanco.png`, mark: `${W}/marca/pasitos-isotipo-azul.png`, shape: `${W}/marca/recurso-1.png`,

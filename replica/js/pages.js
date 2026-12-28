@@ -4,7 +4,7 @@ import { site } from '/src/data/site.js';
 import { categories, getCategory } from '/src/data/categories.js';
 import { projects, getProject, byCategory, pageProjects } from '/src/data/projects.js';
 import { copy } from './copy.js';
-import { esc, list, R, pic, visual, btn, arrow, bigTitle, head, ill, loop, cards, artOf, copyBtn } from './ui.js';
+import { esc, list, R, pic, visual, btn, arrow, bigTitle, head, loop, cards, artOf, copyBtn } from './ui.js';
 import { showcase, mountShowcase } from './showcase.js';
 import { mix, mountMix } from './mix.js';
 
@@ -38,12 +38,11 @@ function profile() {
   ].filter(Boolean);
   return `
 <section class="ficha" id="${P.id}" aria-label="Sobre mí">
-  ${ill('moth', 'ficha__ill ficha__ill--1', '-.16')}${ill('sprig', 'ficha__ill ficha__ill--2', '-.07')}${ill('bloom', 'ficha__ill ficha__ill--3')}
   <div class="ficha__col ficha__col--l">
     <figure class="ficha__photo" data-rise="mask"><span class="ficha__img"><img src="${P.photo}" alt="${esc(P.photoAlt)}" loading="lazy" data-par="in"></span><figcaption class="ficha__badge"><i aria-hidden="true"></i>${esc(P.badge)}</figcaption></figure>
     <div class="fblock">${h(P.dataTitle)}<dl class="fdata" data-rise="list">${list([...P.data, ...links], ([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.startsWith('<') ? v : esc(v)}</dd></div>`)}</dl></div>
   </div>
-  <div class="fblock ficha__about">${h(P.aboutTitle)}<div class="fblock__p" data-rise>${paras(P.about).replace('<p>', '<p data-fill>')}</div></div>
+  <div class="fblock ficha__about">${h(P.aboutTitle)}<div class="fblock__p" data-rise><p data-fill>${esc(P.about.join(' '))}</p></div></div>
   <div class="ficha__col">
     <div class="fblock">${h(P.eduTitle)}${list(P.edu, (e) => `<div class="fedu" data-rise><p class="fedu__t">${esc(e.t)}</p><p class="fedu__w">${esc(e.where)}</p><span class="fdate">${esc(e.when)}</span></div>`)}</div>
     <div class="fblock">${h(P.areasTitle)}<ul class="fchips" role="list" data-rise="list">${list(P.skills, (s) => `<li>${esc(s)}</li>`)}</ul></div>
@@ -119,17 +118,34 @@ function work(slug) {
 }
 
 // ── Proyecto ──
+// "Más trabajos": todos los demás proyectos en una fila que se desliza de costado (dedo, trackpad o las flechas).
+const moreRow = (slug) => {
+  const items = [...new Set([...site.featured.map(getProject), ...projects])].filter((x) => x?.kind === 'full' && x.slug !== slug);
+  const go = (d, label) => `<button type="button" class="mrow__go" data-mrow="${d}" aria-label="${label}"${d < 0 ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d < 0 ? 'M13 8H3M7.5 3.5 3 8l4.5 4.5' : 'M3 8h10M8.5 3.5 13 8l-4.5 4.5'}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  return `<section class="works works--more" aria-label="${esc(C.project.moreTitle.join(' '))}"><div class="mrow__h">${bigTitle(C.project.moreTitle, { tag: 'h2', cls: 'big--section big--left big--accent' })}<div class="mrow__nav">${go(-1, 'Proyectos anteriores')}${go(1, 'Más proyectos')}</div></div>${cards(items, 'pgrid--3 mrow')}</section>`;
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-mrow]'); if (!b) return;
+  const row = b.closest('.works--more').querySelector('.mrow'), one = row.children[1].offsetLeft - row.children[0].offsetLeft;
+  row.scrollBy({ left: +b.dataset.mrow * one * Math.max(1, Math.floor(row.clientWidth / one) - 1), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+document.addEventListener('scroll', (e) => {
+  const row = e.target; if (!row.classList?.contains('mrow')) return;
+  const [a, b] = row.closest('.works--more').querySelectorAll('[data-mrow]');
+  a.disabled = row.scrollLeft < 4; b.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4;
+}, { capture: true, passive: true });
+
 function project(slug) {
   const p = getProject(slug);
   if (!p || p.kind !== 'full') return null;
   const P = C.project;
   const d = [].concat(p.description || []);
   const gallery = [...(p.applications || []), ...(p.mockups || []), ...(p.social || []), ...(p.graphics || []), ...(p.logoVariants || [])].filter((m) => m.svg || m.src);
-  const more = pageProjects(site.featured).filter((x) => x.slug !== slug).slice(0, 3);
+  const more = moreRow(slug);
   // Caso de estudio modular (cabecera con logo + grilla interactiva), ver showcase.js.
   // Popurrí: secciones por proyecto + categorías, ver mix.js.
-  if (p.sections) return { title: p.title, cls: 'is-project is-mix', mount: mountMix, html: mix(p, `<section class="works works--more">${head(P.moreEyebrow, P.moreTitle)}${cards(more, 'pgrid--3')}</section>`) };
-  if (p.showcase) return { title: p.title, cls: 'is-project is-case', mount: mountShowcase, html: showcase(p, `<section class="works works--more">${head(P.moreEyebrow, P.moreTitle)}${cards(more, 'pgrid--3')}</section>`) };
+  if (p.sections) return { title: p.title, cls: 'is-project is-mix', mount: mountMix, html: mix(p, more) };
+  if (p.showcase) return { title: p.title, cls: 'is-project is-case', mount: mountShowcase, html: showcase(p, more) };
   return {
     title: p.title,
     cls: 'is-project',
@@ -144,7 +160,7 @@ function project(slug) {
   <div><h2 class="prow__t" data-rise>${esc(P.solution)}</h2><div class="prow__p" data-rise>${paras([...d.slice(1), p.concept].filter(Boolean))}</div></div></section>
 <section class="pgal">${list(gallery, (m, i) => `<figure class="pgal__item ${['is-wide', '', '', 'is-third', 'is-third', 'is-third'][i % 6]}" data-rise="mask">${pic(m, m.alt)}</figure>`)}</section>
 ${p.services?.length ? `<ul class="ptags" role="list">${list(p.services, (s) => `<li class="tag tag--outline">${esc(s)}</li>`)}</ul>` : ''}
-<section class="works works--more">${head(P.moreEyebrow, P.moreTitle)}${cards(more, 'pgrid--3')}</section>`,
+${more}`,
   };
 }
 

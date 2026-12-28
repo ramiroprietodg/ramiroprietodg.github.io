@@ -51,7 +51,7 @@ function splitChars(root) {
 //  · hay que haber visto una parte de la pieza: AP.min de la pantalla, o AP.part de su alto si es grande (tope AP.max)
 //  · en una fila, cada columna pide un poco más de scroll que la anterior (AP.col): no entran en bloque
 //  · si el scroll se detiene (AP.idle ms) aparece lo que ya está a la vista, para que nunca quede un hueco
-const AP = { min: .16, part: .35, max: .3, col: .08, gap: 150, idle: 650, rest: .1 };
+const AP = { min: .07, part: .18, max: .16, col: .04, gap: 80, idle: 200, rest: .02 };
 const pend = new Map(), queue = [];
 let qTimer = 0, idleT = 0, scanRaf = 0, apBound = false;
 const show = (el) => { const c = pend.get(el); pend.delete(el); if (c && el.isConnected) el.classList.add(...c); };

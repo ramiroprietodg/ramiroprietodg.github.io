@@ -66,7 +66,6 @@ export default async function bookletPiece(v) {
     hint: (n, tap) => (n === 0 ? `Arrastrá para girar · ${tap} para abrir` : n === LEAVES ? `Contratapa · ${tap} para volver a abrir`
       : `${SONGS[n - 1]} · ${tap} en una página para pasarla`),
     targets: () => [book],
-    sound: () => v.sfx('hoja'),
     pose(P) {
       near(P);
       const o0 = ph(P, 0, 1), o1 = ph(P, LEAVES - 1, LEAVES), o = o0 * (1 - o1);

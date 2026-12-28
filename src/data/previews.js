@@ -8,7 +8,7 @@
 import { mkTarjeta } from './almada-art.js';
 
 const alc = '/assets/projects/Alcaraz%20Nutricionista/web';
-const ficha = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#EDE9D0"/><image href="${alc}/ficha-portapapeles.png" x="30" y="283" width="1020" height="784"/></svg>`;
+const ficha = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#EDE9D0"/><image href="${alc}/ficha-portapapeles.webp" x="30" y="283" width="1020" height="784"/></svg>`;
 
 export const previews = {
   pasitos: [
@@ -47,7 +47,7 @@ export const previews = {
     { art: 'Bolsa de envío', llena: true },
   ],
   popurri: [
-    { src: 'popurri/web/dulcinea-3.jpg' },
+    { src: 'popurri/web/poster-pussine.jpg' },
     { src: 'popurri/web/yerba-3.jpg' },
     { src: 'popurri/web/zaingo-post-2.jpg' },
     { src: 'popurri/web/vinilo-1.jpg', pos: '28% 50%' },

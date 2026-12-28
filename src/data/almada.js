@@ -41,6 +41,7 @@ export const almada = {
       bg: `url(${W}/fondo-marmol.webp) center / cover, #f6f6f4`, // mármol claro
 
       logoWidth: 'min(34vw, 66svh)', logoWidthMobile: '66vw',
+      light: true, // portada clara: la barra de navegación usa el vidrio claro
       entrance: 'soft', // entrada sobria (sin rebote)
       edges: [ // "&" en cinta muy grandes y recortados por los bordes: solo asoma un trazo de cada lado
         { src: F('amp', 'cinta'), x: '-38%', y: '-16%', w: '64vw', rot: 18, mobile: true, xm: '-58%', ym: '-12%', wm: '140vw' },

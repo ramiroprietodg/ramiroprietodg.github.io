@@ -79,7 +79,7 @@ export const posts = {
     ${lines(Ti, 540, 450, 78, ['Tu cuerpo no', 'necesita castigo,', 'necesita'], 96, { a: 'middle' })}${T(540, 760, 150, 'cuidado.', { a: 'middle', c: rosa })}
     ${logo(390, 1000, 300, 'oliva')}`),
   plato: post(rosaClaro, 'El plato saludable', `${B(80, 140, 28, 'ARMÁ TU PLATO', { c: oliva })}${lines(T, 80, 250, 92, ['El plato', 'saludable'], 100)}
-    ${img('plato.png', 140, 430, 800, 577)}
+    ${img('plato.webp', 140, 430, 800, 577)}
     ${pill(70, 1060, 300, 70, oliva)}${B(220, 1105, 24, '½ VERDURAS', { a: 'middle', c: blanco, ls: 2 })}${pill(390, 1060, 300, 70, rosa)}${B(540, 1105, 24, '¼ PROTEÍNAS', { a: 'middle', c: blanco, ls: 2 })}${pill(710, 1060, 300, 70, arena)}${B(860, 1105, 24, '¼ CEREALES', { a: 'middle', c: oscuro, ls: 2 })}
     ${handle()}`),
   consulta: post(oliva, 'Tu primera consulta', `${petals(960, 1280, 360, '#74722f')}${B(80, 140, 28, 'TU PRIMERA CONSULTA', { c: arena })}${lines(T, 80, 250, 88, ['¿Qué pasa en', 'la primera visita?'], 98, { c: crema })}
@@ -112,7 +112,7 @@ export const carousels = [
   {
     title: 'Armá tu plato', text: 'El método del plato, explicado parte por parte.', stats: [264, 22, 57, 133],
     slides: [
-      post(rosaClaro, 'Plato · portada', `${img('plato.png', 90, 300, 900, 649)}${lines(T, 80, 180, 96, ['Armá tu plato'], 100)}${Ti(80, 1060, 50, 'Una guía simple para cada comida.', { c: rosa })}${next()}`),
+      post(rosaClaro, 'Plato · portada', `${img('plato.webp', 90, 300, 900, 649)}${lines(T, 80, 180, 96, ['Armá tu plato'], 100)}${Ti(80, 1060, 50, 'Una guía simple para cada comida.', { c: rosa })}${next()}`),
       parte('½', 'Verduras', 'LA MITAD DEL PLATO', ['De todos los colores, crudas o cocidas.', 'Aportan fibra, vitaminas y saciedad.'], crema, oliva, ['morron', 'berenjena']),
       parte('¼', 'Proteínas', 'UN CUARTO DEL PLATO', ['Carnes magras, pescado, huevo', 'o legumbres.'], oliva, crema, ['palta', 'limon']),
       parte('¼', 'Cereales', 'UN CUARTO DEL PLATO', ['Arroz, fideos, papa, pan o', 'quinoa: mejor si son integrales.'], crema, oliva, ['zanahoria', 'frutilla']),

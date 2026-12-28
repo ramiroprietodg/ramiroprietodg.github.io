@@ -83,8 +83,8 @@ export const copy = {
     context: 'El contexto',
     solution: 'La solución',
     yearLabel: 'Año del proyecto',
-    moreEyebrow: 'Proyectos destacados',
-    moreTitle: ['Más', 'trabajos'],
+
+    moreTitle: ['Más trabajos'],
   },
 
   contact: {
@@ -95,10 +95,9 @@ export const copy = {
   },
 
   footer: {
-    title: ['¿Trabajamos', 'juntos?'],
+    title: ['Trabajamos', 'juntos?'],
     emailLabel: 'Escribime',
     menu: 'Menú',
-    note: ['Hecho a mano.', 'Bien, digitalmente.'],
     copyright: `© ${new Date().getFullYear()} Ramiro Prieto`,
   },
 };

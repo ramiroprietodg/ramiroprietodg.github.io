@@ -43,7 +43,6 @@ export default async function posterPiece(v) {
     dur: (a, b) => 1.55 * Math.max(.6, Math.abs(b - a)),
     hint: (n, tap) => `Arrastrá para girar · ${tap} ${['para abrir el primer pliegue', 'para abrirlo del todo', 'para ver el otro lado'][n]}`,
     targets: () => [sheet],
-    sound: () => v.sfx('pliegue'),
     pose(P) {
       const o1 = ph(P, 0, 1), o2 = ph(P, 1, 2);
       fold(lerp(Math.PI, .05, o2), lerp(Math.PI, .05, o1));

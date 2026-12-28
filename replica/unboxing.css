@@ -14,7 +14,6 @@
 .ub__steps button:hover { opacity: 1; }
 .ub__steps .is-on { opacity: 1; border-color: currentColor; }
 .ub__tools { right: 28px; top: 20px; display: flex; align-items: center; gap: 18px; }
-.ub__snd { padding: 12px 0; font: 500 15px/1.2 var(--f-body); }
 .ub__x { width: 48px; height: 48px; border-radius: 50%; background: #161412; color: #fff; font: 400 26px/1 var(--f-body); transition: transform .4s var(--ease); }
 .ub__x:hover { transform: rotate(90deg); }
 .ub__hint { left: 0; right: 0; bottom: 26px; margin: 0; padding: 0 20px; text-align: center; font: 500 16px/1.4 var(--f-body); pointer-events: none; }
@@ -36,9 +35,6 @@
 .vb__pin { position: sticky; top: 0; height: 100vh; }
 .vb__go { position: absolute; left: 0; right: 0; bottom: 5vh; text-align: center; font: 500 16px/1.3 var(--f-body); }
 .vb__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); padding-top: clamp(20px, 3vw, 40px); }
-.vb__end { display: none; }
-.vb.is-live .vb__end { display: grid; place-items: center; padding: clamp(30px, 5vw, 80px) 0 0; }
-.vb__box { width: min(760px, 100%); height: auto; aspect-ratio: 1100 / 760; }
 
 /* Recuadros: quietos, y al pasar el mouse un adelanto corto de lo que hace cada pieza. */
 .ubt { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: var(--r); background: rgb(255 255 255 / .42); cursor: pointer; text-align: left; }
@@ -88,7 +84,7 @@
   .ub__steps { left: 14px; right: 14px; top: auto; bottom: 74px; justify-content: center; }
   .ub__steps.is-many { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .ub__steps.is-many button { min-width: 38px; }
-  .ub__tools { right: 16px; left: 18px; top: 14px; justify-content: space-between; }
+  .ub__tools { right: 16px; left: 18px; top: 14px; justify-content: flex-end; }
   .ub__hint { font-size: 15px; bottom: 20px; }
   .vb__grid { grid-template-columns: minmax(0, 1fr); }
   .ubt.is-wide { aspect-ratio: 1; }

@@ -57,11 +57,11 @@ export default async function stickersPiece(v) {
     hint: () => 'Agarrá un sticker, despegalo y pegalo donde quieras',
     targets: () => [board],
     click() {}, back: () => false,
-    jump() { items.forEach((s) => { s.used = false; [s.tx, s.ty] = s.home; s.ta = 0; }); layout(true); v.sfx('hoja'); v.dirty(); },
+    jump() { items.forEach((s) => { s.used = false; [s.tx, s.ty] = s.home; s.ta = 0; }); layout(true); v.dirty(); },
     grab(h, e) {
       const s = h && items.find((o) => o.f === h.object || o.b === h.object); if (!s) return false;
       const p = v.onPlane(e, board); held = { s, x0: p.x, y0: p.y, ox: p.x - s.x, oy: p.y - s.y, off: false };
-      s.z = stack++; s.used = true; v.sfx('despegar'); return true;
+      s.z = stack++; s.used = true; return true;
     },
     drag(e) {
       const { s } = held, p = v.onPlane(e, board, held.off ? 26 : 0), dx = p.x - held.x0, dy = p.y - held.y0, D = Math.hypot(dx, dy);
@@ -72,7 +72,7 @@ export default async function stickersPiece(v) {
       }
       if (held.off) { s.tx = p.x - held.ox; s.ty = p.y - held.oy; s.ta = clamp(-dx * .0006, -.16, .16); }
     },
-    drop() { if (held.off) { held.s.ta += (Math.random() - .5) * .1; v.sfx('pegar'); } held = null; v.dirty(); },
+    drop() { if (held.off) { held.s.ta += (Math.random() - .5) * .1; } held = null; v.dirty(); },
     tick(dt) {
       let moving = !!held;
       for (const s of items) {

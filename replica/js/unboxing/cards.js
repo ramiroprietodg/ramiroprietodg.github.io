@@ -65,7 +65,7 @@ export default async function cardsPiece(v) {
   const front = () => { const c = top(); if (Math.abs(rot.y) > .01) { c.spin = Math.atan2(Math.sin(rot.y), Math.cos(rot.y)); } rot.y = rot.ty = rot.vy = rot.x = rot.vx = 0; };
   function send(dx, dy) {
     const c = top(), l = Math.hypot(dx, dy) || 1; front();
-    c.out = .3; c.ox = dx / l * 185; c.oy = dy / l * 185; order.push(order.shift()); v.sfx('hoja'); turned();
+    c.out = .3; c.ox = dx / l * 185; c.oy = dy / l * 185; order.push(order.shift()); turned();
   }
 
   return {
@@ -74,8 +74,8 @@ export default async function cardsPiece(v) {
     targets: () => [top().g],
     reset() { v.el.append(ta, btn); btn.hidden = true; order = [0, 1, 2, 3]; hold = null; cards.forEach((c, i) => { c.out = c.spin = 0; [c.x, c.y, c.r] = TILE[i]; c.z = -i * 2.2; }); },
     closed() { ta.remove(); btn.remove(); },
-    jump(i) { if (order[0] === i) return; front(); while (order[0] !== i) order.push(order.shift()); v.sfx('hoja'); turned(); v.dirty(); },
-    click() { rot.ty += facing() ? -Math.PI : Math.PI; v.sfx('giro'); turned(); },
+    jump(i) { if (order[0] === i) return; front(); while (order[0] !== i) order.push(order.shift()); turned(); v.dirty(); },
+    click() { rot.ty += facing() ? -Math.PI : Math.PI; turned(); },
     back() { if (!facing()) return false; rot.ty = 0; turned(); return true; },
     turned,
     key(e) { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return false; send(e.key === 'ArrowRight' ? 1 : -1, .1); return true; },

@@ -37,14 +37,13 @@ async function create() {
     <canvas class="ub__gl" tabindex="0" aria-label="Pieza en 3D. Flechas para girar, Enter para avanzar, Escape para volver."></canvas>
     <ol class="ub__steps" role="list"></ol>
     <div class="ub__tools">
-      <button type="button" class="ub__snd" aria-pressed="false">Sonido: no</button>
       <button type="button" class="ub__x" aria-label="Cerrar">×</button>
     </div>
     <p class="ub__hint" aria-live="polite"></p>`;
   document.body.append(el);
   const cv = el.querySelector('.ub__gl'), back = el.querySelector('.ub__back'), bctx = back.getContext('2d');
   const shd = el.querySelector('.ub__shadow'), sctx = shd.getContext('2d');
-  const hint = el.querySelector('.ub__hint'), sndBtn = el.querySelector('.ub__snd'), nav = el.querySelector('.ub__steps');
+  const hint = el.querySelector('.ub__hint'), nav = el.querySelector('.ub__steps');
 
   const S = makeStage(T, cv), { gl, scene, cam } = S;
   const stage = new T.Group(); scene.add(stage);
@@ -63,7 +62,7 @@ async function create() {
     T, el, cv, rot, look, touch, ...S,
     get P() { return P; }, get step() { return step; }, get vw() { return vw; }, get vh() { return vh; }, get busy() { return !!(tween || eTween); },
     get mm() { return 2 * dist * Math.tan(cam.fov * Math.PI / 360) / vh; },   // milímetros por píxel
-    dirty: () => { dirty = true; }, ui: () => ui(), go: (n, o) => go(n, o), sfx: (k, fwd) => sfx(k, fwd),
+    dirty: () => { dirty = true; }, ui: () => ui(), go: (n, o) => go(n, o),
     scrub(p, vel = 0) { tween = null; P = goal = p; PV = vel; dirty = true; },
     /** Punto del mouse sobre el plano z de un objeto, en sus coordenadas. */
     onPlane(e, obj, z = 0) {
@@ -153,11 +152,10 @@ async function create() {
     n = clamp(n, 0, piece.N); if (n === step && !fast && !force) return;
     settle();
     const d = fast ? .5 + Math.abs(n - P) * (piece.N > 5 ? .05 : .35) : piece.dur?.(P, n) ?? 1.2;
-    if (n !== step) piece.sound?.(n > step ? n : step, n > step);
     goal = n; step = n; if (piece.spring) { ui(); return; }
     tween = { a: P, b: n, t: 0, d, ease: piece.ease }; ui();
   }
-  const flip = () => { rot.ty += Math.PI; sfx('giro'); };
+  const flip = () => { rot.ty += Math.PI; };
   function act(h) {
     if (v.busy) { queued = true; return; }                  // un clic de más se guarda para el paso siguiente
     if (piece.click) return piece.click(h, { go, flip });
@@ -259,32 +257,6 @@ async function create() {
   nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || v.busy) return; const i = +b.dataset.step; piece.jump ? piece.jump(i) : go(i); });
   el.querySelector('.ub__x').addEventListener('click', close);
   addEventListener('resize', () => { if (live) size(); });
-
-  // ── Sonido: papel y cartón sintetizados, apagado de entrada ──
-  let ac = null, on = false;
-  sndBtn.addEventListener('click', () => {
-    on = !on; if (on) { ac ||= new AudioContext(); ac.resume(); }
-    sndBtn.setAttribute('aria-pressed', on); sndBtn.textContent = `Sonido: ${on ? 'sí' : 'no'}`; if (on) sfx('papel', true);
-  });
-  function hiss(at, len, f0, f1, vol, q0 = .7) {
-    const n = Math.ceil(ac.sampleRate * len), buf = ac.createBuffer(1, n, ac.sampleRate), a = buf.getChannelData(0);
-    let g = 1; for (let i = 0; i < n; i++) { if (i % 420 === 0) g = .45 + Math.random() * .55; a[i] = (Math.random() * 2 - 1) * g; }
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), w = ac.createGain(), t = ac.currentTime + at;
-    s.buffer = buf; f.type = 'bandpass'; f.Q.value = q0; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + len);
-    w.gain.setValueAtTime(0, t); w.gain.linearRampToValueAtTime(vol, t + len * .3); w.gain.linearRampToValueAtTime(0, t + len);
-    s.connect(f).connect(w).connect(ac.destination); s.start(t);
-  }
-  const SFX = {
-    carton: (fwd) => { hiss(.25, .7, 500, 900, .1); hiss(fwd ? 1.15 : 1.05, .12, 170, 110, .5, 1.2); },
-    papel: () => hiss(.1, 1, 1500, 2600, .07),
-    vinilo: () => hiss(.1, 1, 2600, 4200, .06),
-    hoja: () => hiss(.05, .45, 1800, 3400, .08),
-    pliegue: () => { hiss(.1, .5, 900, 2200, .1); hiss(.7, .15, 2600, 1800, .08); },
-    giro: () => hiss(0, .35, 700, 1300, .05),
-    despegar: () => hiss(0, .3, 3000, 5200, .1, 1.5),
-    pegar: () => hiss(0, .09, 260, 160, .4, 1.1),
-  };
-  function sfx(k, fwd) { if (on && ac && k) SFX[k]?.(fwd); }
 
   return {
     load, open, close, go, act, back: goBack, v,

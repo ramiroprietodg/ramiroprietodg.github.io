@@ -63,7 +63,6 @@ export default async function jacketPiece(v) {
     dur: (a, b) => (Math.abs(b - a) <= 1 ? [1.7, 2.1, 2.1][Math.min(Math.round(a), b)] : .55 + Math.abs(b - a) * .8),
     hint: (n, tap) => `Arrastrá para girar · ${tap} ${HINT[n]}`,
     targets: () => [[jacket], [jacket], [sleeve], [vinyl]][v.step],
-    sound: (n, fwd) => v.sfx([null, 'carton', 'papel', 'vinilo'][n], fwd),
     pose(P) {
     const open = ph(P, 0, 1);
     const jr = P < 1.5 ? 1 : 0, sr = P >= 1.5 && P < 2.5 ? 1 : 0, vr = P >= 2.5 ? 1 : 0;

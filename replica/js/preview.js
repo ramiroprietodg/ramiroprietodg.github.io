@@ -74,9 +74,10 @@ const center = () => {
     const m = c.querySelector('.pcard__media');
     if (!m?.querySelector('.pcard__rv')) return;
     const r = m.getBoundingClientRect();
-    c.classList.toggle('is-pv', r.height > 0 && Math.abs(r.top + r.height / 2 - innerHeight / 2) < innerHeight * BAND);
+    c.classList.toggle('is-pv', r.height > 0 && Math.abs(r.top + r.height / 2 - innerHeight / 2) < innerHeight * BAND
+      && (!c.closest('.mrow') || Math.abs(r.left + r.width / 2 - innerWidth / 2) < r.width / 2)); // en la fila de "Más trabajos", solo la del medio
   });
 };
 const queue = () => { if (!queued && touch.matches) { queued = true; requestAnimationFrame(center); } };
-['scroll', 'resize', 'click'].forEach((k) => addEventListener(k, queue, { passive: true }));
+['scroll', 'resize', 'click'].forEach((k) => addEventListener(k, queue, { passive: true, capture: true }));
 new MutationObserver(queue).observe(document.body, { childList: true, subtree: true }); // cambio de página o de filtro

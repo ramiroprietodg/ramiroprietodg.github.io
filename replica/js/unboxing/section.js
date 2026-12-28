@@ -1,4 +1,4 @@
-// Sección del vinilo en Popurrí: caja cerrada → el scroll la abre → las piezas vuelan a su recuadro → caja abierta al pie.
+// Sección del vinilo en Popurrí: caja cerrada → el scroll la abre → las piezas vuelan a su recuadro (la última fila: postales y stickers).
 // Se abre una sola vez: cuando todas las piezas llegaron a su recuadro, quedan ahí aunque se vuelva a subir.
 // La caja y el vuelo son 3D sobre un lienzo fijo; los recuadros son HTML común y al tocarlos abren el visor (viewer.js).
 // Sin WebGL, la sección se ve igual pero sin la caja.
@@ -21,7 +21,6 @@ export const vinylHTML = () => `<div class="vb">
     ${tile('postales', 'Postales', 'Cuatro, para dar vuelta y escribir', '', ['4', '3', '2', '1'].map((n, i) => fly('postal-' + n, 'ubt__card c' + i, [-13, 9, -4, 5][i], im(`postal-${n}.jpg`))).join(''))}
     ${tile('stickers', 'Stickers', 'Para despegar y pegar', '', fly('sticker-lana', 'ubt__st s0', -7, im('sticker-lana.png')) + fly('sticker-rojo', 'ubt__st s1', 5, im('sticker-rojo.png')) + fly('sticker-negro', 'ubt__st s2', -3, im('sticker-negro.png')))}
   </div>
-  <div class="vb__end"><img class="vb__box" alt="La caja abierta, vacía"></div>
 </div>`;
 
 export function mountVinyl(vb) {
@@ -135,12 +134,6 @@ async function box(vb) {
   }
   function end() { cancelAnimationFrame(raf); removeEventListener('resize', onSize); removeEventListener('scroll', later); io.disconnect(); gl.dispose(); gl.forceContextLoss(); }
   const onSize = () => size();
-
-  // Foto de la caja abierta para el pie de la sección (imagen común: no tiembla al scrollear).
-  const shot = vb.querySelector('.vb__box');
-  size(1100, 760); items.forEach((i) => { i.mesh.visible = false; }); gl.setPixelRatio(1.5); gl.setSize(1100, 760, false);
-  pose(1.4, 92, 0, 1.22); gl.render(scene, cam);
-  await new Promise((ok) => cv.toBlob((bl) => { shot.src = URL.createObjectURL(bl); ok(); }));
 
   size(); addEventListener('resize', onSize);
   vb.append(cv); vb.classList.add('is-live');

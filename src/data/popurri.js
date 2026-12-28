@@ -6,17 +6,20 @@
 //   { t: 'row', items, ratio? } fila completa: todas las piezas con el mismo alto y el ancho según su proporción
 //        (ratio fuerza la misma proporción para todas: mismo tamaño). Orden: primero lo grande (aplicaciones reales).
 //   { t: 'unboxing' } caja del vinilo que se abre con el scroll (replica/js/unboxing/)
-//   { t: 'label', text } rótulo chico entre filas · { t: 'phones', items, note? } slider de celulares (vlogs) · { t: 'wall', items } pared de afiches.
+//   { t: 'versus', dir, before, after } antes y después en 3D, con el scroll
+//   { t: 'label', text } rótulo chico entre filas · { t: 'phones', items, note? } slider de celulares (vlogs) · { t: 'wall', rows: [[…]] } pared urbana con pósters pegados.
 // media: { src, alt, ratio } o { type: 'video', src, alt, ratio }. Todo se abre en el visor (salvo el hero) y recorre su sección.
 // Imágenes optimizadas en assets/projects/popurri/web/ (originales intactos). Textos de las secciones: provisorios.
 const W = '/assets/projects/popurri/web';
 const img = (f, alt, ratio) => ({ src: `${W}/${f}.jpg`, alt, ratio });
-const vid = (f, alt, ratio) => ({ type: 'video', src: `${W}/video/${f}`, alt, ratio });
+// Video: "src" entero (visor), "prev" corto, liviano y sin sonido (en la página) y "poster" (portada mientras carga).
+const vid = (f, alt, ratio) => ({ type: 'video', src: `${W}/video/${f}`, prev: `${W}/video/previa/${f}`, poster: `${W}/video/portada/${f.replace('.mp4', '')}.webp`, alt, ratio });
+const afi = (m, f) => ({ ...m, src: `${W}/grande/${f}.jpg`, paste: `${W}/pared/afiche-${f}.webp` }); // original grande (visor) y el mismo arrugado (pared)
 
 export const popurri = {
   categories: ['social-media', 'multimedia'],
   sector: 'Piezas sueltas',
-  cover: img('dulcinea-1', 'Popurrí', '1/1'),
+  cover: img('press-play-portada', 'Popurrí', '1/1'),
   card: img('press-play-portada', 'Press Play', '1/1'), // portada en Trabajos: cuadro fijo del video del hero (6 s), 1080×1080
   year: '2021 — 2025',
   services: ['Pósters', 'Motion', 'Edición de video', 'Redes'],
@@ -35,19 +38,13 @@ export const popurri = {
       ],
     },
     {
-      id: 'mare', title: 'Mare', kicker: 'Redes y tienda online · mallas', dark: true,
-      text: 'Contenido para una marca de mallas: posteos, historias, reels en stop motion y banners para la tienda online.',
-      blocks: [
-        { t: 'row', items: [img('mare-post-kayak', 'Posteo — malla naranja', '4/5'), img('mare-post-celeste', 'Posteo — malla celeste', '4/5'), img('mare-post-fucsia', 'Posteo — malla fucsia', '4/5'), img('mare-post-rosa', 'Posteo — malla rosa', '4/5')] },
-        { t: 'row', items: [vid('mare-stopmotion.mp4', 'Reel stop motion', '9/16'), img('mare-post-naranja', 'Posteo — malla naranja', '4/5'), img('mare-post-envios', 'Posteo — envíos gratis', '4/5'), img('mare-post-cuotas', 'Posteo — 3 cuotas', '4/5'), vid('mare-reel.mp4', 'Reel', '9/16')] },
-        { t: 'label', text: 'Historias' },
-        { t: 'row', items: [img('mare-st-promo', 'Historia — promo lanzamiento', '9/16'), img('mare-st-celeste', 'Historia — malla celeste', '9/16'), img('mare-st-fucsia', 'Historia — malla fucsia', '9/16'), img('mare-st-off', 'Historia — 20% off', '9/16'), img('mare-st-cuotas', 'Historia — cuotas sin interés', '9/16'), img('mare-st-envio', 'Historia — envío gratis', '9/16')] },
-        { t: 'label', text: 'Banners para la tienda online' },
-        { t: 'row', items: [img('mare-banner-off', 'Banner web — 20% off', '16/9'), img('mare-banner-envio', 'Banner web — envío gratis', '16/9')] },
-      ],
+      id: 'lana', title: 'Lana Del Rey', kicker: 'Edición especial en vinilo · Chemtrails over the Country Club', year: '2021', cls: 'is-box',
+      text: 'Box de edición especial con dirección de arte y fotos propias. Abrilo y revisá cada pieza.',
+      // items: solo para la previsualización de la tarjeta. Los mockups vinilo-1…8 siguen en la carpeta, sin usar.
+      blocks: [{ t: 'unboxing', items: [img('vinilo-1', 'Box completo', '2/1')] }],
     },
     {
-      id: 'tadeo', title: 'Tadeo Figueroa', kicker: 'Edición diaria · un viaje contado en vlogs', year: '2025',
+      id: 'tadeo', title: 'Tadeo Figueroa', kicker: 'Influencer · un viaje contado en vlogs', year: '2025', dark: true,
       text: 'Vlogs diarios para un creador de contenido durante su viaje por Dubái, Turquía y el Caribe: un video por día, con ritmo, subtítulos y música.',
       blocks: [
         // En el orden del viaje. Para sumar otro: archivo en web/video/ + una línea acá.
@@ -64,39 +61,37 @@ export const popurri = {
       ],
     },
     {
-      id: 'lana', title: 'Lana Del Rey', kicker: 'Edición especial en vinilo · Chemtrails over the Country Club', year: '2021', cls: 'is-box',
-      text: 'Box de edición especial con dirección de arte y fotos propias. Abrilo y revisá cada pieza.',
-      // items: solo para la previsualización de la tarjeta. Los mockups vinilo-1…8 siguen en la carpeta, sin usar.
-      blocks: [{ t: 'unboxing', items: [img('vinilo-1', 'Box completo', '2/1')] }],
+      id: 'posadena', title: 'La Posadeña', kicker: 'Ejercicio de rediseño · packaging de yerba mate',
+      text: 'Un clásico de Misiones llevado a una edición de cosecha limitada: nuevo paquete, sesión de fotos y afiche para vía pública. Proyecto personal, sin relación con la marca.',
+      blocks: [
+        // Los dos paquetes sobre el papel marrón de la sesión: el original se corre y entra girando la caja nueva, en 3D con sus caras reales (runVersus). Imágenes en web/yerba/.
+        { t: 'versus', dir: `${W}/yerba`, before: 'Original', after: 'Rediseño' },
+        { t: 'row', items: [img('yerba-6', 'Paquete, mate y bolsa de arpillera', '3/2'), img('yerba-7', 'Paquete y bolsa de arpillera', '2/3')] },
+        { t: 'row', items: [img('yerba-3', 'Lateral con instrucciones', '3/2'), img('yerba-5', 'Paquete y mate', '3/2')] },
+        { t: 'row', items: [img('yerba-afiche', 'Afiche en vía pública', '1245/1600'), img('yerba-1', 'Paquete con mate y yerba', '3/2')] },
+      ],
+      extra: [img('yerba-2', 'Frente', '3/2'), img('yerba-4', 'El secreto de un mate diferente', '3/2')],
     },
     {
-      id: 'cherry', title: 'Cherry', kicker: 'Lana Del Rey · diseño de CD', dark: true,
+      id: 'mare', title: 'Mare', kicker: 'Redes y tienda online · mallas', dark: true,
+      text: 'Contenido para una marca de mallas: posteos, historias, reels en stop motion y banners para la tienda online.',
       blocks: [
-        { t: 'row', items: [img('cd-portada', 'Cherry — portada', '370/355'), img('cd-contratapa', 'Cherry — lomo y contratapa', '420/341'), img('cd-disco', 'Cherry — disco', '1/1')] },
+        { t: 'row', items: [img('mare-post-kayak', 'Posteo — malla naranja', '4/5'), img('mare-post-celeste', 'Posteo — malla celeste', '4/5'), img('mare-post-fucsia', 'Posteo — malla fucsia', '4/5'), img('mare-post-rosa', 'Posteo — malla rosa', '4/5')] },
+        { t: 'row', items: [vid('mare-stopmotion.mp4', 'Reel stop motion', '9/16'), img('mare-post-naranja', 'Posteo — malla naranja', '4/5'), img('mare-post-envios', 'Posteo — envíos gratis', '4/5'), img('mare-post-cuotas', 'Posteo — 3 cuotas', '4/5'), vid('mare-reel.mp4', 'Reel', '9/16')] },
+        { t: 'label', text: 'Historias' },
+        { t: 'row', items: [img('mare-st-promo', 'Historia — promo lanzamiento', '9/16'), img('mare-st-celeste', 'Historia — malla celeste', '9/16'), img('mare-st-fucsia', 'Historia — malla fucsia', '9/16'), img('mare-st-off', 'Historia — 20% off', '9/16'), img('mare-st-cuotas', 'Historia — cuotas sin interés', '9/16'), img('mare-st-envio', 'Historia — envío gratis', '9/16')] },
+        { t: 'label', text: 'Banners para la tienda online' },
+        { t: 'row', items: [img('mare-banner-off', 'Banner web — 20% off', '16/9'), img('mare-banner-envio', 'Banner web — envío gratis', '16/9')] },
       ],
     },
     {
-      id: 'posadena', title: 'La Posadeña', kicker: 'Rediseño de packaging · yerba mate',
-      text: 'Rediseño del paquete de yerba, con producción de fotos propia y un afiche para vía pública.',
+      id: 'posters', title: 'Pósters', kicker: 'Recitales, marcas, calle e infografía', cls: 'is-wall',
       blocks: [
-        { t: 'row', items: [img('yerba-1', 'Paquete con mate y yerba', '3/2'), img('yerba-afiche', 'Afiche en vía pública', '1245/1600')] },
-        { t: 'row', items: [img('yerba-2', 'Frente', '3/2'), img('yerba-7', 'Paquete y bolsa de arpillera', '2/3'), img('yerba-3', 'Lateral con instrucciones', '3/2')] },
-        { t: 'row', items: [img('yerba-4', 'El secreto de un mate diferente', '3/2'), img('yerba-6', 'Paquete y bolsa de arpillera', '3/2')] },
-      ],
-      extra: [img('yerba-5', 'Paquete y mate', '3/2')],
-    },
-    {
-      id: 'dulcinea', title: 'Dulcinea Rodríguez', kicker: 'Gráfica deportiva · posteos y afiche', year: '2022', dark: true,
-      text: 'Serie de posteos y afiche sobre una bailarina profesional de ballet: tipografía expresiva, recortes y trazos.',
-      blocks: [
-        { t: 'row', items: [img('dulcinea-1', 'Portada', '1/1'), img('dulcinea-afiche', 'Afiche Movilizarme', '1131/1600'), img('dulcinea-3', 'Trabajá por esos sueños que tenés', '1/1')] },
-        { t: 'row', items: [img('dulcinea-2', 'Biografía', '1/1'), img('dulcinea-4', 'Bailarina profesional de ballet', '1/1'), img('dulcinea-5', 'Uno baila con lo que es', '1/1')] },
-      ],
-    },
-    {
-      id: 'posters', title: 'Pósters', kicker: 'Recitales, marcas, calle e infografía',
-      blocks: [
-        { t: 'wall', items: [img('poster-guts', 'GUTS World Tour', '1131/1600'), img('poster-naranjo', 'Naranjo Supremacy', '1246/1600'), img('poster-pussine', 'Sin miedo al éxito', '3/4'), img('poster-dolce', 'Oreo Choco Torta — Dolce', '1131/1600'), img('poster-miley', 'Miley', '1128/1600'), img('poster-kira', 'Kira', '1131/1600'), img('poster-billie', 'Billie Eilish', '1131/1600'), img('infografia-neptuno', 'Neptuno — infografía', '1700/2398')] },
+        // Para sumar uno: el original en web/grande/<nombre>.jpg y su versión con textura de papel en web/pared/afiche-<nombre>.webp
+        { t: 'wall', items: [
+          afi(img('', 'GUTS World Tour', '1838/2600'), 'guts'), afi(img('', 'Naranjo Supremacy', '2024/2600'), 'naranjo'), afi(img('', 'Sin miedo al éxito', '1932/2600'), 'pussine'), afi(img('', 'Oreo Choco Torta — Dolce', '1828/2600'), 'dolce'),
+          afi(img('', 'Miley', '1748/2480'), 'miley'), afi(img('', 'Kira', '1838/2600'), 'kira'), afi(img('', 'Billie Eilish', '1838/2600'), 'billie'), afi(img('', 'Neptuno — infografía', '1818/2600'), 'neptuno'),
+        ] },
       ],
     },
     {

@@ -41,9 +41,9 @@ export const site = {
   // pos (opcional): qué parte se ve al recortar, '50% 0%' = arriba, '50% 100%' = abajo
   // bg (opcional): para logos con fondo transparente; se muestran enteros y centrados sobre ese color
   strip: [
-    { src: 'Pasitos/web/papeleria/taza-pasitos.png', to: 'pasitos', what: 'Taza' },
+    { src: 'Pasitos/web/papeleria/taza-pasitos.webp', to: 'pasitos', what: 'Taza' },
     { src: 'Plinth/web/refugio.jpg', to: 'plinth', what: 'Vía pública' },
-    { src: 'popurri/web/dulcinea-1.jpg', to: 'popurri#dulcinea', what: 'Posteo' },
+    { src: 'popurri/web/poster-pussine.jpg', to: 'popurri#posters', what: 'Póster' },
     { src: 'Alcaraz%20Nutricionista/web/plato-mockup.jpg', to: 'alcaraz', what: 'Plato nutricional' },
     { src: 'Griffe/web/logo-rayos.jpg', to: 'griffe', what: 'Logo' },
     { src: 'popurri/web/vinilo-4.jpg', to: 'popurri#lana', what: 'Vinilo' },
@@ -63,7 +63,7 @@ export const site = {
     { src: 'popurri/web/unboxing/jacket-frente.jpg', to: 'popurri#lana', what: 'Tapa del vinilo' },
     { art: 'Bolsa de envío', to: 'griffe', what: 'Bolsa' },
     { src: 'Alcaraz%20Nutricionista/web/sello.jpg', to: 'alcaraz', what: 'Sello' },
-    { src: 'popurri/web/dulcinea-3.jpg', to: 'popurri#dulcinea', what: 'Posteo' },
+    { src: 'popurri/web/zaingo-cartel.jpg', to: 'popurri#zaingo', what: 'Vía pública' },
     { src: 'popurri/web/mare-post-naranja.jpg', to: 'popurri#mare', what: 'Posteo' },
     { src: 'Plinth/web/entrada-contenedor.jpg', to: 'plinth', what: 'Entrada' },
     { src: 'popurri/web/poster-naranjo.jpg', to: 'popurri#posters', what: 'Póster' },

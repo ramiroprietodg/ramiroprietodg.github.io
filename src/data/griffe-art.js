@@ -66,7 +66,7 @@ const tee = (c, x, y, w, print = {}) => {
     p += X(f1(x + w * 0.5), f1(y + h * 0.7), f1(w * 0.33), print.num, { a: 'middle', c: tc });
   }
   if (print.crest) p += crest(f1(x + w * 0.62), f1(y + h * 0.33), f1(w * 0.12), print.crest);
-  return `<image href="${W}/remera-${c}.png" x="${x}" y="${y}" width="${w}" height="${h}"/>${p}`;
+  return `<image href="${W}/remera-${c}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>${p}`;
 };
 // Escudo genérico de club (para la personalización)
 const crest = (cx, cy, s, c) => `<g transform="translate(${cx} ${cy}) scale(${f1(s / 100)})"><path d="M-50 -60H50V10C50 45 20 60 0 70C-20 60 -50 45 -50 10Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="7"/><path d="M-50 -18H50V2H-50Z" fill="${c[1]}"/>${star(0, 30, 22, 10, 5, c[1])}</g>`;

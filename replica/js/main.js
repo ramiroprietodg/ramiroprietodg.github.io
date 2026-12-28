@@ -36,7 +36,7 @@ $('#header').innerHTML = `
   </filter></defs></svg>`;
 
 // La barra se esconde al bajar (no tapa el contenido) y vuelve al subir un poco, al acercar el mouse al borde de arriba,
-// con el teclado, al principio y al final de la página. Al scrollear, lo que queda detrás se desenfoca (.hdr::before).
+// con el teclado, al principio y al final de la página. Al scrollear, lo que queda detrás se ve desenfocado a través del vidrio (.hdr::before).
 const hdr = $('.hdr');
 let hy = scrollY, turn = scrollY, hDown = false;
 const showHdr = (on = true) => { hdr.classList.toggle('is-off', !on); turn = scrollY; };
@@ -51,6 +51,24 @@ const onScroll = () => {
   else if (down && y - turn > 50 && !hdr.matches(':focus-within:has(:focus-visible)')) hdr.classList.add('is-off');
   else if (!down && turn - y > 12) hdr.classList.remove('is-off');
 };
+// Tono del vidrio: mira qué hay detrás de la barra. Portadas de proyecto, fondos oscuros y amarillos (cinta, pie) → ahumado con texto claro.
+let toning = false;
+const tone = () => {
+  toning = false;
+  const x = innerWidth / 2, y = hdr.offsetTop + hdr.offsetHeight / 2;
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (hdr.contains(el)) continue;
+    if (el.closest('.cs-hero:not(.is-light) .cs-hero__stage, .mx-hero, .band, .ftr')) return hdr.classList.add('is-dark');
+    const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number);
+    if (!c || c.length < 3 || (c[3] ?? 1) < 0.5) continue;
+    const k = /^color\(/.test(getComputedStyle(el).backgroundColor) ? 255 : 1;
+    return hdr.classList.toggle('is-dark', (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) * k < 130);
+  }
+  hdr.classList.remove('is-dark');
+};
+const queueTone = () => { if (!toning) { toning = true; requestAnimationFrame(tone); } };
+['scroll', 'resize'].forEach((k) => addEventListener(k, queueTone, { passive: true }));
+new MutationObserver(queueTone).observe($('main'), { childList: true });
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.clientY < 70 && hdr.classList.contains('is-off')) showHdr(); }, { passive: true });
 hdr.addEventListener('focusin', () => showHdr());
@@ -114,10 +132,8 @@ $('#footer').innerHTML = `
       ${site.contact.email ? `<p class="ftr__mail" data-rise><span>${esc(C.footer.emailLabel)}</span><span class="ftr__copyrow"><a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a>${copyBtn(site.contact.email)}</span></p>` : ''}</div>
     <div class="ftr__menu" data-rise><p>${esc(C.footer.menu)}</p><a href="${R('/work')}">Trabajos</a><a href="${R('/#sobre-mi')}">Sobre mí</a></div>
     <div class="ftr__social" data-rise>${list(socials(), (s) => `<a href="${esc(s.url)}">${esc(s.label)} <span aria-hidden="true">↗</span></a>`)}</div>
-    <p class="ftr__note" data-rise>${esc(C.footer.note[0])}<br>${esc(C.footer.note[1])}</p>
-    <p class="ftr__loc" data-rise>${esc(site.contact.location || '')}</p>
+    <div class="ftr__loc" data-rise><p>${esc(site.contact.location || '')}</p><p class="ftr__copy">${esc(C.footer.copyright)}</p></div>
   </div>
-  <p class="ftr__copy">${esc(C.footer.copyright)}</p>
   ${bigTitle([C.brand], { tag: 'p', cls: 'big--wordmark' })}
 </footer>`;
 
@@ -136,8 +152,11 @@ const showGal = (n) => {
   // Piezas muy altas (data-pan): se ven al ancho y bajan solas de arriba a abajo (se frena al tocar o scrollear)
   st.classList.toggle('is-pan', !!gItems[gi].pan); st.scrollTop = 0; cancelAnimationFrame(st._pan);
   if (gItems[gi].pan) { const t0 = performance.now() + 700, stop = () => cancelAnimationFrame(st._pan); st.addEventListener('wheel', stop, { once: true }); st.addEventListener('pointerdown', stop, { once: true }); const go = (t) => { st.scrollTop = Math.max(0, (t - t0) * 0.09); if (st.scrollTop < st.scrollHeight - st.clientHeight - 1 || t < t0) st._pan = requestAnimationFrame(go); }; st._pan = requestAnimationFrame(go); }
+  // Pósters (data-big): el original solo, con aire alrededor y sin bordes
+  gal.classList.toggle('is-big', !!gItems[gi].big);
   const v = st.querySelector('video');
-  if (v) { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; v.controls = true; v.loop = false; v.muted = false; v.style.objectFit = 'contain'; v.currentTime = gItems[gi].t || 0; v.play().catch(() => {}); }
+  if (v) { const f = v.dataset.full || v.dataset.src; if (f && v.getAttribute('src') !== f) v.src = f; // en la página corre una versión corta; acá, el video entero
+    v.controls = true; v.loop = false; v.muted = false; v.style.objectFit = 'contain'; v.currentTime = gItems[gi].t || 0; v.play().catch(() => {}); }
   gal.classList.toggle('is-single', gItems.length < 2);
   $('.gal__cap', gal).textContent = `${gTitle} — ${gItems[gi].alt || ''}${gItems.length > 1 ? `  ${gi + 1}/${gItems.length}` : ''}`;
 };
@@ -151,7 +170,7 @@ document.addEventListener('click', (e) => {
     const grp = z.closest('[data-zoom-group]') || z.closest('section') || main;
     const all = [...grp.querySelectorAll('[data-zoom]')];
     main.querySelectorAll('video').forEach((v) => v.pause());
-    gItems = all.map((el) => ({ alt: el.dataset.zoom, ar: el.dataset.ar, t: el.querySelector('video')?.currentTime || 0, html: el.querySelector('.cs-m').innerHTML.replace('xMidYMid slice', 'xMidYMid meet'), pan: 'pan' in el.dataset }));
+    gItems = all.map((el) => ({ alt: el.dataset.zoom, ar: el.dataset.ar, t: el.querySelector('video')?.currentTime || 0, html: el.querySelector('.cs-m').innerHTML.replace('xMidYMid slice', 'xMidYMid meet'), pan: 'pan' in el.dataset, big: 'big' in el.dataset }));
     gTitle = document.title.split(' — ')[0];
     showGal(all.indexOf(z)); gal.hidden = false; requestAnimationFrame(() => gal.classList.add('is-open'));
     $('.gal__close', gal).focus();

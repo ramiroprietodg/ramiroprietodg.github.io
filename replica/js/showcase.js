@@ -17,7 +17,7 @@ const M = (m, fit = 'cover') => {
   if (!m) return '<div class="media media--empty"></div>';
   const st = fit === 'meet' ? ' style="object-fit:contain"' : '';
   // Videos: sin src hasta que se reproducen (data-src); mientras tanto muestran un fotograma (ver grab()).
-  if (m.src && m.type === 'video') return `<video class="media"${st} data-src="${esc(m.src)}" muted loop playsinline preload="none" aria-label="${esc(m.alt || '')}"></video>`;
+  if (m.src && m.type === 'video') return `<video class="media"${st} data-src="${esc(m.src)}"${m.poster ? ` data-poster="${esc(m.poster)}"` : ''} muted loop playsinline preload="none" aria-label="${esc(m.alt || '')}"></video>`;
   if (m.src) return `<img class="media"${st} src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async" draggable="false">`;
   return `<div class="media media--svg" role="img" aria-label="${esc(m.alt || '')}">${fit === 'cover' ? slice(m.svg) : m.svg}</div>`;
 };
@@ -89,6 +89,41 @@ const I = {
 // Barra de estado del iPhone
 const status = `<div class="iph__st" aria-hidden="true"><b>9:41</b><span>${svg('<path d="M2 18h3v-4H2zM7 18h3v-7H7zM12 18h3V8h-3zM17 18h3V5h-3z"/>', 'fill="currentColor"')}${svg('<path d="M12 18.5l2.2-2.6a3.2 3.2 0 0 0-4.4 0zM6.6 12.8l1.7 2a5.7 5.7 0 0 1 7.4 0l1.7-2a8.3 8.3 0 0 0-10.8 0zM3.3 9l1.7 2a10.7 10.7 0 0 1 14 0l1.7-2a13.3 13.3 0 0 0-17.4 0z"/>', 'fill="currentColor"')}<i class="iph__bat"></i></span></div>`;
 
+// Identidad como escena (branding.board, hoy solo Pasitos): la hoja arranca en blanco con el logo; la O se despega y a los saltos va
+// llenando las cards (paleta, formas, tipografía) hasta ocupar la suya. Movimiento en `board`, expresiones en `mood`.
+function identityBoard(p, B) {
+  const D = B.board, m = (f) => `--mask:url('${esc(`${D.dir}/${f}`)}')`;
+  // Caras del isotipo, en las coordenadas del dibujo (705 × 1069).
+  const face = `<svg class="idn__f" viewBox="0 0 705 1069" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+        <g class="e-eyes"><g class="e-dot" fill="currentColor" stroke="none"><circle cx="268.5" cy="586" r="18.5"/><circle cx="438" cy="591" r="18.5"/></g></g>
+        <g class="e-wink" stroke-width="26"><circle cx="268.5" cy="586" r="18.5" fill="currentColor" stroke="none"/><path d="M412 594q26-26 52 0"/></g>
+        <g class="e-happy" stroke-width="26"><path d="M240 598q28-36 56 0M410 602q28-36 56 0"/></g>
+        <g class="e-shut" stroke-width="24"><path d="M242 586q26 20 52 0M412 590q26 20 52 0"/></g>
+        <g class="e-spin" stroke-width="12"><path d="M268 588c5-7 15-1 12 8-4 12-23 11-28-3-6-18 12-33 30-27 22 7 28 35 12 52"/><path d="M438 592c5-7 15-1 12 8-4 12-23 11-28-3-6-18 12-33 30-27 22 7 28 35 12 52"/></g>
+        <path class="m-smile" d="M264 683c0 60 32 92 82 92s86-34 86-90"/>
+        <path class="m-open" d="M262 684h170c0 66-34 106-85 106s-85-40-85-106z" fill="currentColor" stroke-width="36"/>
+        <path class="m-wave" d="M258 724q22-34 44 0t44 0 44 0 44 0" stroke-width="32"/>
+        <ellipse class="m-yawn" cx="347" cy="728" rx="40" ry="52" fill="currentColor" stroke="none"/>
+      </svg>`;
+  return `<div class="idn" data-idn><div class="idn__st"><div class="idn__g">
+      <div class="idn__c is-logo" role="group" aria-label="Versiones del logo de ${esc(p.title)}">
+        <span class="idn__k">Logotipo</span>
+        <div class="idn__v">
+          <div class="idn__dots" role="group" aria-label="Fondo">${list([{ name: 'Blanco', value: '' }, ...p.palette], (c, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-c="${esc(c.value)}" data-n="${esc(c.name)}" style="--col:${esc(c.value || '#fff')}" aria-pressed="${!i}" aria-label="Fondo ${esc(c.name.toLowerCase())}"></button>`)}</div>
+          <p class="idn__h" aria-hidden="true"><span>Elegí</span><svg viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7C11 2 24 5 22 13c-2 7-11 4-8-2C17 5 31 11 35 30"/><path d="M28 25 35 30 38.5 22"/></svg></p>
+          <div class="idn__faces" role="group" aria-label="Carita"><button type="button" class="is-on" aria-pressed="true" aria-label="Con carita"><i style="${m('pasitos-isotipo-azul.png')}"></i></button><button type="button" aria-pressed="false" aria-label="Sin carita"><i style="${m('iso-cuerpo.png')}"></i></button></div>
+        </div>
+      </div>
+      <div class="idn__c is-pal" role="group" aria-label="Paleta: tocá un color para copiarlo y ver el logo encima"><span class="idn__k">Paleta</span>${list(p.palette, (c, i) =>
+        `<button type="button" class="idn__p" data-hex="${esc(c.value)}" style="--d:${Math.abs(i - (p.palette.length - 1) / 2)};--col:${esc(c.value)}" aria-label="${esc(c.name)} ${esc(c.value)}"><span>${esc(c.name)}</span><b>${esc(c.value)}</b></button>`)}</div>
+      <div class="idn__c is-shapes" role="img" aria-label="Formas de la marca">${list(D.shapes, ([f, k], i) => `<i style="${m(f)};--col:var(--k-${esc(k)});--i:${i}"></i>`)}<span class="idn__k">Recursos gráficos</span></div>
+      <div class="idn__c is-type">${list(D.type, (t) => `<div><p class="idn__aa" aria-hidden="true">${t.masks ? list(t.masks, (f) => `<i style="${m(f)}"></i>`) : 'Aa'}</p><span>${esc(t.name)}</span><b>${esc(t.role)}</b></div>`)}<span class="idn__k">Tipografía</span></div>
+      <button type="button" class="idn__c is-iso" aria-label="Isotipo de ${esc(p.title)}: tocalo y mirá qué cara pone"><span class="idn__k">Isotipo</span><span class="idn__n">Tocame</span></button>
+      <div class="idn__logo" aria-hidden="true"><i style="${m('logo-letras.png')}"></i><i class="is-o" style="${m('logo-o.png')}"></i><i class="is-alt" style="${m('logotipo-azul.png')}"></i></div>
+      <div class="idn__o" aria-hidden="true"><u></u><div><span class="idn__in"><i class="is-borde" style="${m('iso-borde.png')}"></i><i style="${m('iso-cuerpo.png')}"></i><i class="is-rulo" style="${m('iso-rulo.png')}"></i>${face}</span></div></div>
+    </div></div></div>`;
+}
+
 export function showcase(p, more) {
   const S = p.showcase, d = [].concat(p.description || []);
   const B = S.branding || {}, P = S.print || {}, K = S.colors || {};
@@ -150,7 +185,7 @@ export function showcase(p, more) {
     const lw = [H.logoWidth && `--lw:${H.logoWidth}`, H.logoWidthMobile && `--lwm:${H.logoWidthMobile}`].filter(Boolean).join(';');
     const f = (H.shapes || []).map((s, i) => `<img class="cs-hero__f${s.right ? ' is-r' : ''}${s.mobile ? ' is-m' : ''}" src="${esc(s.src)}" alt="" draggable="false" style="--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.rot}deg;--s:${s.speed};--i:${i}">`).join('');
     return `
-<section class="cs-hero${H.entrance === 'soft' ? ' is-soft' : ''}" data-hero>
+<section class="cs-hero${H.entrance === 'soft' ? ' is-soft' : ''}${H.light ? ' is-light' : ''}" data-hero>
   <div class="cs-hero__stage">
     <div class="cs-hero__top">
       ${panel}
@@ -241,7 +276,7 @@ export function showcase(p, more) {
 <div class="cs">
   <section class="cs-sec" aria-label="Identidad">
     ${head(num(), 'Identidad', d[1] || p.concept)}
-    <div class="cs-grid cs-id">
+    ${B.board ? identityBoard(p, B) : `<div class="cs-grid cs-id">
       ${B.versions?.length ? `<div class="cs-t cs-logos" style="--c:8;--rw:6;--m:2" data-rise="mask" data-logos>
         <div class="cs-logos__stage">${list(B.versions, (m, i) => `<div class="cs-logos__v ${i ? '' : 'is-on'}" style="${m.bg ? `background:${esc(m.bg)}` : ''}">${M(m, 'meet')}</div>`)}</div>
         <div class="cs-logos__ui" role="group" aria-label="Versiones del logo">${list(B.versions, (m, i) => `<button type="button" class="cs-chip ${i ? '' : 'is-on'}" data-v="${i}" aria-pressed="${!i}">${esc(m.alt)}</button>`)}</div>
@@ -261,7 +296,7 @@ export function showcase(p, more) {
       </div>` : ''}
       ${'' /* bandejas de formas (cambiar color) y patrón (pasá el mouse): quitadas a pedido */}
       ${list(B.extra || [], (m) => m.turn ? turnCard(m) : tile(m, { c: m.c || 12, r: m.r || 4, mob: m.cm || 2, fit: m.fit || 'cover' }))}
-    </div>
+    </div>`}
   </section>
 
   ${S.posts?.length ? `<section class="cs-sec cs-sec--feed" aria-label="Posteos">
@@ -324,13 +359,13 @@ export function showcase(p, more) {
         <p class="cs-board__hint">${hover() ? 'Pasá el mouse' : 'Tocá'} para darla vuelta</p></div>` : ''}
     </div>
     ${S.stickers?.length ? `<div class="stk" data-stk data-rise="mask">
-      <div class="sheet"><p class="stk__k">Plancha de stickers · despegalos y pegalos en el cuaderno</p><ul class="sheet__in" role="list">
+      <div class="sheet"><img class="sheet__logo" src="/assets/projects/Pasitos/web/marca/imagotipo-azul.png" alt="" draggable="false"><ul class="sheet__in" role="list">
         ${list(S.stickers, (m, i) => `<li class="sheet__c" style="--rot:${[-4, 3, -2, 5, -5, 2][i % 6]}deg"><img src="${esc(m.src)}" alt="Sticker ${i + 1}" draggable="false" loading="lazy"></li>`)}
       </ul></div>
       <div class="nb">
         <div class="nb__page">
-          <p class="nb__t">Mis pasitos de hoy<svg viewBox="0 0 220 16" aria-hidden="true"><path d="M3 11c30-7 52 3 80-2s50-6 74-1 40 3 60-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></p>
-          <p class="nb__hint" aria-hidden="true"><svg viewBox="0 0 90 60"><path d="M84 8C60 6 30 14 16 44M16 44l-2-16M16 44l15-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>¡pegá tus stickers acá!</p>
+          <p class="nb__t"><i role="img" aria-label="Mis pasitos de hoy" style="--mask:url('/assets/projects/Pasitos/web/marca/neulis-cuaderno.svg')"></i><svg viewBox="0 0 220 16" aria-hidden="true"><path d="M3 11c30-7 52 3 80-2s50-6 74-1 40 3 60-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></p>
+          <p class="nb__hint" aria-hidden="true"><svg viewBox="0 0 90 60"><path d="M84 8C60 6 30 14 16 44M16 44l-2-16M16 44l15-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i style="--mask:url('/assets/projects/Pasitos/web/marca/neulis-pega.svg')"></i></p>
         </div>
         <button type="button" class="nb__clear">Limpiar cuaderno</button>
       </div>
@@ -357,7 +392,7 @@ export function mountShowcase(root) {
   root.querySelectorAll('.tc__card').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.classList.toggle('is-flipped')))));
   root.querySelectorAll('.xb__card').forEach((b) => b.addEventListener('click', () => b.classList.toggle('is-flipped')));
   // Paleta: copia el hex y pinta el patrón con ese color.
-  const pat = root.querySelector('[data-pat]'), pals = root.querySelectorAll('.cs-pal__c');
+  const pat = root.querySelector('[data-pat]'), pals = root.querySelectorAll('.cs-pal__c, .idn__p');
   const paint = (hex) => { if (!pat) return; pat.style.setProperty('--pb', hex); pat.style.setProperty('--pc', `color-mix(in srgb, ${hex} 58%, ${dark(hex) ? '#fff' : '#332B1D'})`); };
   pals.forEach((b) => b.addEventListener('click', () => {
     navigator.clipboard?.writeText(b.dataset.hex);
@@ -367,6 +402,7 @@ export function mountShowcase(root) {
   if (pals[0]) paint(pals[0].dataset.hex);
   const cols = [...pals].map((b) => b.dataset.hex);
   root.querySelectorAll('[data-iso]').forEach(iso);
+  root.querySelectorAll('[data-idn]').forEach(board);
   // (las formas no usan el color más claro: es el fondo de su card)
   root.querySelectorAll('[data-shapes]').forEach((box) => shapes(box, box.dataset.cols ? box.dataset.cols.split(',') : cols.filter((h) => dark(h) || parseInt(h.slice(1), 16) < 0xd0d0d0)));
   if (pat) pattern(pat);
@@ -479,7 +515,8 @@ function hero(h) {
 // ── Videos livianos: el navegador solo puede decodificar unos pocos a la vez, así que cada <video> arranca sin src
 // y muestra un fotograma (poster) capturado de a uno; recién al reproducirse se le asigna el archivo, y se libera al parar.
 const grabQ = []; let grabbing = false;
-const grab = (v) => { grabQ.push(v); if (!grabbing) grabNext(); };
+const grab = (v) => { if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; return; } // ya tiene portada hecha: no baja el video
+  grabQ.push(v); if (!grabbing) grabNext(); };
 async function grabNext() {
   grabbing = true;
   while (grabQ.length) { const v = grabQ.shift(); if (v.isConnected && !v.poster && !v.getAttribute('src')) await frame(v); }
@@ -559,6 +596,122 @@ function tilt(box) {
     box.style.setProperty('--ry', `${(x * 22).toFixed(1)}deg`); box.style.setProperty('--rx', `${(-y * 16).toFixed(1)}deg`);
   });
   box.addEventListener('pointerleave', () => { box.style.removeProperty('--ry'); box.style.removeProperty('--rx'); });
+}
+
+// Recorrido de la O (identityBoard). Cada parada S[n] tiene lugar, alto, momento de llegada (t) y duración del salto (air).
+function board(box) {
+  const g = box.querySelector('.idn__g'), $ = (s) => g.querySelector(s);
+  const logo = $('.idn__logo'), o = $('.idn__o'), sh = o.firstElementChild, body = o.lastElementChild, eyes = $('.e-eyes');
+  const cLogo = $('.is-logo'), cPal = $('.is-pal'), cShp = $('.is-shapes'), cType = $('.is-type'), cIso = $('.is-iso'), cols = [...g.querySelectorAll('.idn__p')];
+  const lim = (v, a = 0, z = 1) => Math.min(z, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, io = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
+  // Un salto por card, en ronda: paleta → formas → tipografía → la suya. Al caer (is-lit) cada una dispara su animación (CSS).
+  const path = [cPal, cShp, cType, cIso].map((e, i) => ({ e, t: 1 + i, air: 0.62 }));
+  const N = path.length, LAST = path[N - 1].t, END = LAST + 0.6, still = reduced();
+  let S = [], L = null, cur = 0, raf = 0, end = false;
+  if (still) box.classList.add('is-still');
+  const face = mood(cIso, o, eyes, () => end);
+  // Cards y celdas en píxeles enteros (y pares): con medio píxel, el navegador dibuja unas letras más gruesas que otras.
+  const snap = (el) => {
+    Object.assign(el.style, { gridTemplateColumns: '', gridTemplateRows: '', gap: '' });
+    const c = getComputedStyle(el), even = (v) => v.split(' ').map((n) => `${Math.floor(parseFloat(n) / 2) * 2}px`).join(' '), gap = `${Math.round(parseFloat(c.rowGap))}px`, cs = even(c.gridTemplateColumns), rs = even(c.gridTemplateRows);
+    Object.assign(el.style, { gridTemplateColumns: cs, gridTemplateRows: rs, gap });
+  };
+  const measure = () => {
+    g.style.marginLeft = ''; const gx = g.getBoundingClientRect().left; g.style.marginLeft = `${Math.ceil(gx) - gx}px`;
+    snap(g); snap(cPal);
+    const W = g.clientWidth, H = g.clientHeight, tall = matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)').matches, at = (e) => { let x = 0, y = 0; for (let n = e; n && n !== g; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y, w: e.offsetWidth, h: e.offsetHeight }; };
+    const a = at(cLogo), big = Math.min(W * 0.74, H * 1.8), sm = Math.min(a.w * 0.8, a.h * (tall ? 0.36 : 0.42) * 3.55);
+    logo.style.width = `${big}px`;
+    L = { W, H, a, k: sm / big, x1: a.x + a.w / 2, y1: a.y + a.h * (tall ? 0.41 : 0.5) };
+    S = [{ x: W / 2 + big * 0.2391, y: H / 2 + big / 7.1, h: big / 3.55 }, ...path.map(({ e }) => {
+      const r = at(e), h = e === cIso ? (tall ? Math.min(r.h * 0.68, r.w * 1.12) : Math.min(r.h * 0.74, r.w * 0.98)) : Math.min(r.h * 0.52, r.w * 0.6);
+      return { x: r.x + r.w / 2, y: r.y + r.h / 2 + h / 2, h };
+    })];
+    o.style.height = `${S[N].h}px`;
+  };
+  const draw = (t) => {
+    // La hoja blanca (la card del logo) arranca ocupando todo y se achica hasta su lugar.
+    const k = io(lim((t - 0.2) / 0.75)), { a, W, H } = L;
+    cLogo.style.setProperty('--sheet', `${-(a.y) * (1 - k)}px ${-(W - a.x - a.w) * (1 - k)}px ${-(H - a.y - a.h) * (1 - k)}px ${-(a.x) * (1 - k)}px`);
+    logo.style.transform = `translate(${mix(W / 2, L.x1, k)}px, ${mix(H / 2, L.y1, k)}px) translate(-50%, -50%) scale(${mix(1, L.k, k)})`;
+    logo.classList.toggle('is-out', t > 0.04); logo.classList.toggle('is-back', t > 1.3);
+    let i = 0; while (i < N - 1 && t >= path[i].t) i++;
+    const A = S[i], Z = S[i + 1], { t: T, air: D } = path[i], u = lim((t - T + D) / D), f = u * u * (3 - 2 * u), air = Math.sin(Math.PI * u);
+    const h = mix(A.h, Z.h, f), z = h / S[N].h, lift = air * Math.max(h * 0.5, 44), dir = Math.sign(Z.x - A.x);
+    // La O nunca se deforma (regla de la marca): solo se mueve, se inclina y escala pareja. Lo que reacciona es la card donde cae.
+    o.style.transform = `translate(${mix(A.x, Z.x, f)}px, ${mix(A.y, Z.y, f)}px)`;
+    body.style.transform = `translate(-50%, 0) translateY(${-lift}px) rotate(${(dir * 9 * Math.sin(Math.PI * 2 * u)).toFixed(2)}deg) scale(${z.toFixed(4)})`;
+    sh.style.transform = `translate(-50%, -50%) scale(${(z * (1 - air * 0.5)).toFixed(3)})`; sh.style.opacity = (t < 0.3 || t > LAST - 0.02 ? 0 : 1 - air * 0.6).toFixed(2);
+    o.classList.toggle('is-out', t > 0.3); o.classList.toggle('is-hid', t <= 0.04); o.classList.toggle('is-home', t > LAST - 0.08);
+    path.forEach(({ e, t: T2 }) => { e.classList.toggle('is-lit', t > T2 - 0.07); });
+    cLogo.classList.toggle('is-set', t > 1);
+    if (end !== t > LAST - 0.02) { end = !end; box.classList.toggle('is-end', end); if (!end) reset(); }
+    if (!end) face(air > 0.4 ? 'jump' : '');
+  };
+  // Versiones del logo: los puntos eligen el fondo (sobre blanco, el original azul; sobre color, blanco) y las dos O, con o sin carita.
+  // Pasar el mouse por la paleta prueba ese fondo; el clic lo deja. Nada cambia solo.
+  const dots = [...g.querySelectorAll('.idn__dots button')], faces = [...g.querySelectorAll('.idn__faces button')];
+  let bg = 0, plain = false;
+  const mark = (els, n) => els.forEach((e, i) => { e.classList.toggle('is-on', i === n); e.setAttribute('aria-pressed', String(i === n)); });
+  const paint = (n = bg) => {
+    const hex = dots[n].dataset.c;
+    [cLogo, logo].forEach((e) => { e.classList.toggle('is-col', !!hex); }); logo.classList.toggle('is-swap', plain);
+    if (hex) cLogo.style.setProperty('--col', hex); cLogo.style.setProperty('--on', hex ? '#fff' : '#1C160B');
+    mark(dots, n); mark(faces, +plain);
+  };
+  dots.forEach((d, i) => d.addEventListener('click', () => { bg = i; paint(); }));
+  faces.forEach((f, i) => f.addEventListener('click', () => { plain = !!i; paint(); }));
+  cols.forEach((c, i) => {
+    if (hover()) { c.addEventListener('pointerenter', () => paint(i + 1)); c.addEventListener('pointerleave', () => paint()); }
+    c.addEventListener('click', () => { bg = i + 1; paint(); });
+  });
+  const reset = () => { bg = 0; plain = false; paint(); };
+  paint();
+
+  const goal = () => (still ? END : lim(-box.getBoundingClientRect().top / Math.max(1, box.offsetHeight - innerHeight)) * END);
+  const run = () => {
+    raf = 0; if (!box.isConnected) return;
+    const to = goal(), d = to - cur; cur = still || Math.abs(d) < 0.002 ? to : cur + d * 0.13;
+    draw(cur); if (cur !== to) raf = requestAnimationFrame(run);
+  };
+  const kick = () => { if (!box.isConnected) { removeEventListener('scroll', kick); return; } if (!raf) raf = requestAnimationFrame(run); };
+  new ResizeObserver(() => { if (box.isConnected) { measure(); draw(cur); kick(); } }).observe(g);
+  measure(); cur = goal(); draw(cur);
+  addEventListener('scroll', kick, { passive: true });
+}
+// Expresiones del isotipo: guiño → contento → carcajada → mareado, según cuántos toques seguidos. Quieto: parpadea y, si nadie lo toca, bosteza.
+// Devuelve la función que pone una cara. Sin enojo: la marca habla de paciencia.
+function mood(btn, o, eyes, ready) {
+  const inn = o.querySelector('.idn__in');
+  let face = '', hits = 0, back = 0, last = Date.now(), dizzy = false;
+  const set = (f) => { if (f === face) return; if (face) o.classList.remove(`f-${face}`); face = f; if (f) o.classList.add(`f-${f}`); };
+  const rest = (ms) => { clearTimeout(back); back = setTimeout(() => { hits = 0; dizzy = false; set(''); }, ms); };
+  btn.addEventListener('click', () => {
+    if (!ready()) return;
+    last = Date.now(); hits++;
+    if (!reduced()) inn.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 -7%', rotate: '-4deg' }, { translate: '0 0', rotate: '3deg' }, { translate: '0 -2%', rotate: '-1deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 560, easing: 'ease-out' });
+    if (dizzy) return rest(2600);
+    dizzy = hits > 7; set(dizzy ? 'dizzy' : hits > 3 ? 'laugh' : hits > 1 ? 'happy' : 'wink'); rest(dizzy ? 2600 : hits > 3 ? 1500 : 1000);
+  });
+  const tick = setInterval(() => {
+    if (!btn.isConnected) return clearInterval(tick);
+    if (!ready() || face || reduced()) return;
+    if (Date.now() - last > 14000) { last = Date.now(); set('yawn'); rest(1900); } else { set('blink'); setTimeout(() => face === 'blink' && set(''), 140); }
+  }, 3600);
+  // Mirada: con mouse lo sigue; en pantallas táctiles mira hacia donde tocás y, solo, pasea la vista por las cards.
+  const look = (cx, cy) => {
+    const r = inn.getBoundingClientRect(), x = cx - r.left - r.width / 2, y = cy - r.top - r.height * 0.56, d = Math.hypot(x, y) || 1, q = Math.min(1, d / 220);
+    eyes.style.transform = `translate(${(x / d * q * 34).toFixed(1)}px, ${(y / d * q * 26).toFixed(1)}px)`;
+  };
+  const scene = btn.parentElement;
+  scene.addEventListener(hover() ? 'pointermove' : 'pointerdown', (e) => { last = Date.now(); look(e.clientX, e.clientY); });
+  if (!hover() && !reduced()) { const wander = setInterval(() => {
+    if (!btn.isConnected) return clearInterval(wander);
+    if (!ready() || face || Date.now() - last < 2500) return;
+    const all = scene.querySelectorAll('.idn__c:not(.is-iso)'), r = all[Math.floor(Math.random() * all.length)].getBoundingClientRect();
+    look(r.left + r.width / 2, r.top + r.height / 2);
+  }, 2200); }
+  return set;
 }
 
 // Isotipo como personaje: se inclina hacia el cursor; al tocarlo, rebote gelatinoso.
@@ -797,36 +950,95 @@ function reels(box) {
 }
 
 // Stickers: se despegan de la plancha y se pegan en el cuaderno (se pueden volver a mover). Soltados fuera del
-// cuaderno vuelven a su lugar. "Limpiar cuaderno" los devuelve todos.
+// cuaderno vuelven a su lugar; con un toque se pegan solos. "Limpiar cuaderno" los devuelve todos.
 function stickers(box) {
   const book = box.querySelector('.nb__page'), nb = box.querySelector('.nb'), clear = box.querySelector('.nb__clear');
   const cells = [...box.querySelectorAll('.sheet__c')];
   let z = 10;
   const home = (i) => { const c = cells[i]; c.classList.remove('is-empty'); };
   const update = () => nb.classList.toggle('has-stk', !!book.querySelector('.nb__s'));
-  // Arrastre genérico: devuelve el elemento que vuela siguiendo el puntero.
-  const fly = (img, e, onDrop) => {
-    const r = img.getBoundingClientRect();
-    const f = img.cloneNode(); f.className = 'stk-fly'; f.removeAttribute('style');
-    Object.assign(f.style, { width: `${r.width}px`, height: `${r.height}px`, left: `${r.left}px`, top: `${r.top}px` });
-    document.body.append(f);
-    const ox = e.clientX - r.left, oy = e.clientY - r.top;
-    requestAnimationFrame(() => f.classList.add('is-peel'));
-    const move = (ev) => { f.style.left = `${ev.clientX - ox}px`; f.style.top = `${ev.clientY - oy}px`; };
-    const up = (ev) => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-      const b = book.getBoundingClientRect(), fr = f.getBoundingClientRect(), cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2;
-      const inside = ev.type === 'pointerup' && cx > b.left && cx < b.right && cy > b.top && cy < b.bottom;
-      onDrop(inside, { x: (fr.left - b.left) / b.width, y: (fr.top - b.top) / b.height, w: fr.width / b.width }, f);
+  // Caja real de la imagen (sin la rotación): centro en pantalla y tamaño propio.
+  const real = (el) => { const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight; return { w, h, x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2 }; };
+  // La hoja está apoyada torcida: pasa un punto de la pantalla a las medidas de la hoja y al revés.
+  const ang = () => (parseFloat(getComputedStyle(nb).rotate) || 0) * Math.PI / 180;
+  const turn = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const mid = () => { const b = book.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  const tilt12 = () => Math.round(Math.random() * 24 - 12);
+  const deg = (el) => parseFloat(getComputedStyle(el).rotate) || 0;
+  const state = (img) => { const r = real(img); return { x: r.x + r.w / 2, y: r.y + r.h / 2, k: parseFloat(getComputedStyle(img).scale) || 1, a: deg(img) + deg(img.closest('.sheet, .nb')), p: 0 }; };
+  // Despegue: mientras se tira, el sticker sigue pegado y se dobla desde el borde (p: 0 plano → 1 doblado entero) mostrando el
+  // reverso; pasado FREE se suelta, se endereza y sigue al puntero. on = { hide, show, home, tap, drop }.
+  const FREE = 0.6, WAY = [0.8, -0.6];
+  const peel = (img, e, grow, tilt, on) => {
+    const A = state(img), O = { ...A }, w = img.offsetWidth, h = img.offsetHeight, f = document.createElement('div');
+    f.className = 'stk-fly'; f.style.width = `${w}px`; f.style.height = `${h}px`;
+    f.innerHTML = `<img src="${esc(img.getAttribute('src'))}" alt=""><span><i style="--mask:url('${esc(img.getAttribute('src'))}')"></i></span>`;
+    const front = f.firstChild, wrap = f.lastChild, rev = wrap.firstChild;
+    let dx = 0, dy = 0, far = 0, dir = WAY, way = Math.atan2(WAY[1], WAY[0]), aim = way, last = performance.now(), free = false, T = null, up = null, over = false;
+    const paint = () => {
+      f.style.transform = `translate(${A.x - w / 2}px, ${A.y - h / 2}px) rotate(${A.a}deg) scale(${A.k})`;
+      const on2 = A.p > 0.004; wrap.style.visibility = on2 ? '' : 'hidden';
+      if (!on2) { front.style.clipPath = ''; return; }
+      const [ux, uy] = turn(...dir, -A.a * Math.PI / 180), R = Math.abs(w / 2 * ux) + Math.abs(h / 2 * uy), s = R * (2 * A.p - 1), L = 2000;
+      const half = (k) => `polygon(${[[-L, 0], [L, 0], [L, k * L], [-L, k * L]].map(([a, b]) => `${(w / 2 + s * ux - uy * a + ux * b).toFixed(1)}px ${(h / 2 + s * uy + ux * a + uy * b).toFixed(1)}px`).join(', ')})`;
+      front.style.clipPath = half(1); rev.style.clipPath = half(-1);
+      rev.style.transform = `matrix(${1 - 2 * ux * ux}, ${-2 * ux * uy}, ${-2 * ux * uy}, ${1 - 2 * uy * uy}, ${2 * s * ux}, ${2 * s * uy})`;
+      const q = A.p * 100; // luz del rollo: brillo antes del doblez y sombra en el doblez
+      rev.style.background = `linear-gradient(${Math.atan2(ux, -uy)}rad, #eef1f5 ${q - 46}%, #dfe4ec ${q - 26}%, #fff ${q - 13}%, #f3f5f8 ${q - 6}%, #b9c3d2 ${q}%)`;
     };
-    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    // Cuánto pide doblarse según lo que se tiró del sticker.
+    const pull = () => { const m = Math.hypot(dx, dy), [ux, uy] = turn(Math.cos(aim), Math.sin(aim), -A.a * Math.PI / 180); return Math.min(1, m * 0.45 / (Math.abs(w / 2 * ux) + Math.abs(h / 2 * uy))); };
+    const to = (target, ms, done) => { T = { from: { ...A }, target, ms: reduced() ? 0 : ms, t: performance.now(), done }; };
+    const end = (fn) => { over = true; fn(); f.remove(); };
+    const goHome = () => { f.classList.remove('is-up'); to(() => state(on.home()), 420, () => end(on.show)); };
+    const settle = () => {
+      if (up === 'cancel') return goHome();
+      const [bx, by] = mid(), W = book.offsetWidth, H = book.offsetHeight, [lx, ly] = turn(A.x - bx, A.y - by, -ang());
+      if (Math.abs(lx) > W / 2 || Math.abs(ly) > H / 2) return goHome();
+      f.classList.remove('is-up');
+      to(() => ({ k: grow }), 160, () => end(() => on.drop({ x: (lx + W / 2 - w * grow / 2) / W, y: (ly + H / 2 - h * grow / 2) / H, w: w * grow / W }, tilt)));
+    };
+    const loose = () => { free = true; f.classList.add('is-up'); to(() => ({ x: O.x + dx, y: O.y + dy, p: 0, k: grow * 1.1, a: tilt + deg(nb) }), 460, () => { if (up) settle(); }); };
+    const tick = (now) => {
+      if (T) {
+        const { from, target, ms, t, done } = T, u = ms ? Math.min(1, Math.max(0, now - t) / ms) : 1, v = 1 - (1 - u) ** 3, z = target();
+        for (const k in z) A[k] = from[k] + (z[k] - from[k]) * v;
+        if (u === 1) { T = null; done?.(); }
+      } else if (free) { A.x = O.x + dx; A.y = O.y + dy; } else {
+        // Apenas se agarra, la punta se levanta sola; después acompaña al puntero, con un tope de velocidad para que siempre se vea.
+        const dt = Math.min(0.05, (now - last) / 1000), gap = Math.atan2(Math.sin(aim - way), Math.cos(aim - way));
+        way += gap * Math.min(1, dt * 14); dir = [Math.cos(way), Math.sin(way)];
+        const goal = Math.max(0.27, pull());
+        A.p += Math.max(-1.6, Math.min(1.6, (goal - A.p) * 16)) * dt;
+        if (A.p >= FREE || (reduced() && far > 5)) loose();
+      }
+      last = now;
+      if (over) return;
+      paint(); requestAnimationFrame(tick);
+    };
+    const move = (ev) => {
+      dx = ev.clientX - e.clientX; dy = ev.clientY - e.clientY; const m = Math.hypot(dx, dy); far = Math.max(far, m);
+      if (m > 5 && !free && A.p < 0.4) aim = Math.atan2(dy, dx);
+    };
+    const drop = (ev) => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
+      up = ev.type === 'pointerup' ? 'up' : 'cancel';
+      if (free) { if (!T) settle(); return; }
+      if (up === 'up' && pull() >= FREE) return; // lo soltó rápido: termina de despegarse y cae ahí
+      if (up === 'up' && far < 6 && on.tap) { const [x, y] = on.tap(); dx = x - O.x; dy = y - O.y; to(() => ({ p: FREE }), 480, loose); } else to(() => ({ p: 0, k: 1 }), 240, () => end(on.show));
+    };
+    paint(); document.body.append(f); on.hide(); requestAnimationFrame(tick);
+    addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   };
-  // Vuelve volando a la plancha.
-  const back = (f, i) => {
-    const r = cells[i].querySelector('img').getBoundingClientRect();
-    f.classList.remove('is-peel'); f.classList.add('is-back');
-    Object.assign(f.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-    setTimeout(() => { f.remove(); home(i); }, reduced() ? 0 : 420);
+  // Toque simple: se despega y se pega solo en el lugar más libre de la hoja. Devuelve ese punto en la pantalla.
+  const SPOTS = [[.3, .3], [.68, .28], [.48, .52], [.78, .55], [.27, .62], [.6, .76], [.34, .84], [.82, .8], [.52, .24], [.24, .46], [.8, .4], [.62, .62]];
+  const coming = []; // lugares hacia los que ya va volando otro
+  const spot = () => {
+    const W = book.offsetWidth, H = book.offsetHeight, taken = [...book.querySelectorAll('.nb__s')].map((s) => [(s.offsetLeft + s.offsetWidth / 2) / W, (s.offsetTop + s.offsetHeight / 2) / H]).concat(coming);
+    const room = (p) => Math.min(9, ...taken.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))), best = SPOTS.reduce((a, b) => (room(b) > room(a) + 0.001 ? b : a));
+    coming.push(best); setTimeout(() => coming.shift(), 1200);
+    const [bx, by] = mid(), [x, y] = turn((best[0] - .5) * W, (best[1] - .5) * H, ang());
+    return [bx + x, by + y];
   };
   const stick = (src, i, pos, rot) => {
     const s = document.createElement('img');
@@ -835,10 +1047,11 @@ function stickers(box) {
     s.style.setProperty('--rot', `${rot}deg`);
     book.append(s); update();
     s.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); s.style.visibility = 'hidden';
-      fly(s, e, (inside, p, f) => {
-        if (inside) { f.remove(); s.remove(); stick(src, i, p, rot); }
-        else { s.remove(); update(); back(f, i); }
+      e.preventDefault(); let out = false; const cell = cells[i].querySelector('img');
+      peel(s, e, 1, rot, {
+        hide: () => { s.style.visibility = 'hidden'; }, home: () => { out = true; return cell; },
+        show: () => { if (out) { s.remove(); update(); home(i); } else s.style.visibility = ''; },
+        drop: (p, r) => { s.remove(); stick(src, i, p, r); },
       });
     });
   };
@@ -846,11 +1059,8 @@ function stickers(box) {
     const img = c.querySelector('img');
     img.addEventListener('pointerdown', (e) => {
       if (c.classList.contains('is-empty')) return;
-      e.preventDefault(); c.classList.add('is-empty');
-      fly(img, e, (inside, p, f) => {
-        if (inside) { f.remove(); stick(img.src, i, p, Math.round(Math.random() * 24 - 12)); }
-        else back(f, i);
-      });
+      e.preventDefault();
+      peel(img, e, 1.2, tilt12(), { hide: () => c.classList.add('is-empty'), show: () => home(i), home: () => img, tap: spot, drop: (p, r) => stick(img.getAttribute('src'), i, p, r) });
     });
   });
   clear.addEventListener('click', () => { book.querySelectorAll('.nb__s').forEach((s) => { home(+s.dataset.i); s.remove(); }); update(); });
