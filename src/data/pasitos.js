@@ -40,7 +40,7 @@ export const pasitos = {
     // Si existe, reemplaza a `intro` en la cabecera.
     hero: {
       logo: `${W}/marca/imagotipo-blanco-hero.png`,
-      paper: `${W}/marca/papel.jpg`,
+      paper: `${W}/marca/papel-gris.jpg`,
       sector: 'Salud y bienestar · Espacio especializado en tartamudez',
       about: 'Pasitos es un espacio interdisciplinario especializado en tartamudez que acompaña a niñas, niños, adolescentes y adultos desde la fonoaudiología, la psicoterapia y la psicopedagogía. Su propósito es que cada persona pueda comunicarse con confianza: hablar sin miedo, sin corregirse y a su propio ritmo, rodeada de una comunidad que entiende la tartamudez.',
       years: '2025 — 2026',

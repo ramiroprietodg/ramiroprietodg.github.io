@@ -37,7 +37,7 @@ img, svg { display: block; max-width: 100%; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 main:focus { outline: none; }
 [hidden] { display: none !important; }
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); color: inherit; } .ftr ::selection, .band ::selection, .ct ::selection { background: rgba(17, 17, 17, .2); } /* translúcida: opaca, el fondo de una letra o un renglón tapaba a la de al lado y parecía cortada */
 .skip { position: absolute; left: 1rem; top: -80px; z-index: 200; padding: .6em 1em; background: var(--ink); color: var(--bg); border-radius: 999px; }
 .skip:focus { top: 1rem; }
 .center { text-align: center; }
@@ -47,7 +47,11 @@ html.android { --f-serif: "Tinos", "Times New Roman", serif; }
 .sheet__c img, .nb__s, .cs-drag, .cs-drag img { -webkit-touch-callout: none; } /* iPhone: que mantener apretado no abra el menú de la imagen */
 /* ── Títulos: Times italic (la única combinación tipográfica es la del hero) ── */
 .big { position: relative; font: italic 400 clamp(46px, 7.2vw, 112px)/.95 var(--f-serif); text-transform: none; letter-spacing: -.02em; color: var(--ink); text-align: center; filter: url(#grain); }
-@supports (font: -apple-system-body) and (-webkit-appearance: none) { .big { filter: none; } } /* Safari/iPhone: el filtro SVG deja el texto borroso y traba las letras animadas; va sin grano */
+@supports (font: -apple-system-body) and (-webkit-appearance: none) { .big { filter: none; }
+  /* iPhone recorta la itálica que sale de su caja mientras el texto aparece: este recuadro vacío agranda la zona dibujada */
+  :is(.pcard__name, .cs-hero__sector, .cs-hero__years, .cs-team__t, .fjob__org, .prow__t, .mx-head__t) { position: relative; }
+  :is(.pcard__name, .cs-hero__sector, .cs-hero__years, .cs-team__t, .fjob__org, .prow__t, .mx-head__t)::before { content: ""; position: absolute; inset: -.3em -.25em; pointer-events: none; }
+} /* Safari/iPhone: el filtro SVG deja el texto borroso y traba las letras animadas; va sin grano */
 .big__line { position: relative; display: block; width: fit-content; margin-inline: auto; white-space: nowrap; }
 .it { font-family: var(--f-serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -.01em; font-size: 1.12em; line-height: .8; }
 .big--accent { color: var(--accent); }
@@ -57,7 +61,7 @@ html.android { --f-serif: "Tinos", "Times New Roman", serif; }
 .big--right { text-align: right; }
 .big--right .big__line { margin-right: 0; }
 .ch { display: inline-block; overflow: hidden; vertical-align: top; padding: .5em .26em .16em; margin: -.5em -.26em -.16em; } /* aire para tildes y para la inclinación de la itálica */
-.ch__i { display: inline-block; }
+.ch__i { display: inline-block; padding: .5em .26em .16em; margin: -.5em -.26em -.16em; } /* el mismo aire adentro: iPhone recorta lo que sale de la caja mientras la letra se mueve */
 .wd { display: inline-block; white-space: nowrap; }
 .eyebrow { font: 500 13px/1.2 var(--f-body); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
 .eyebrow--center { text-align: center; }
@@ -399,8 +403,8 @@ ul.pgrid { padding-inline: var(--gut); } /* le gana al reset de ul[role=list] */
 
 /* ── Movimiento (solo si el usuario no pidió reducirlo) ── */
 @media (prefers-reduced-motion: no-preference) {
-  .js .ch__i { translate: 0 112%; transition: translate .95s var(--ease); transition-delay: calc(var(--ci) * 22ms + .1s); }
-  .js .wm:not(.is-in) .ch__i { translate: 0 140%; } /* la f y la l son más altas que su renglón: que no asomen antes de entrar */
+  .js .ch__i { translate: 0 76%; transition: translate .95s var(--ease); transition-delay: calc(var(--ci) * 22ms + .1s); }
+  .js .wm:not(.is-in) .ch__i { translate: 0 92%; } /* la f y la l son más altas que su renglón: que no asomen antes de entrar */
   .js .is-in .ch__i { translate: 0 0; }
   .js .big .tag { scale: 0; transition: scale .7s var(--spring); transition-delay: calc(var(--n, 10) * 22ms + .35s); }
   .js .big .big__line:nth-child(2) .tag { transition-delay: calc(var(--n, 10) * 22ms + .5s); }
@@ -951,19 +955,20 @@ ul.pgrid.mrow { display: flex; gap: clamp(10px, 1.2vw, 18px); padding-inline: va
   .cs-typo { aspect-ratio: auto; min-height: 260px; gap: 24px; }
   .cs-pal__c { padding: 10px 8px; } .cs-pal__c span { display: none; }
   .hs { margin-top: -8px; }
-  .hs__pin { position: static; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 26px; }
-  .hs__pin::-webkit-scrollbar { display: none; }
-  .hs__track { height: auto; padding: 0 var(--side); }
-  .hs__it { scroll-snap-align: center; margin: 0 !important; align-self: center !important; }
-  .hs__it { height: auto; width: 84vw; }
+  .hs__pin { height: auto; top: calc(50svh - var(--ph, 0px) / 2 + 24px); padding-bottom: 26px; touch-action: pan-y pinch-zoom; }
+  .hs__track { height: auto; padding: 14px var(--side); }
+  .hs__it { height: auto; width: min(84vw, calc(66svh * var(--ar))); }
   .hs__bar { bottom: 6px; }
   .cs-cars { grid-template-columns: 1fr; gap: 22px; }
   .cs-cars__list { display: flex; overflow-x: auto; margin: 0 calc(-1 * var(--side)); padding: 6px var(--side) 4px; scrollbar-width: none; }
-  .cs-cars__list li { flex: 0 0 22vw; }
-  .cs-stories { grid-template-columns: 1fr; gap: 28px; }
+  .cs-cars__list li { flex: 0 0 17vw; }
+  .cs-cars, .cs-stories, .rl { scroll-margin-top: calc(var(--hdr) + 6px); }
+  .cs-cars__side { gap: 10px; min-width: 0; }
+  .cs-stories { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .story-th { order: -1; }
   .story-th li:nth-child(2n) { margin-top: 0; }
   .story-th { display: flex; overflow-x: auto; width: auto; margin: 0 calc(-1 * var(--side)); padding: 6px var(--side); scrollbar-width: none; }
-  .story-th li { flex: 0 0 24vw; margin-top: 0 !important; }
+  .story-th li { flex: 0 0 15vw; margin-top: 0 !important; } .story-th__b { border-radius: 10px; } .story-th__v { top: 4px; right: 4px; width: 18px; height: 18px; font-size: 8px; }
 }
 
 /* Caso de estudio con colores de la marca (--k-* desde showcase.colors) */
@@ -1012,11 +1017,11 @@ ul.pgrid.mrow { display: flex; gap: clamp(10px, 1.2vw, 18px); padding-inline: va
   .deck li, .deck li:first-child { width: 62vw; margin-left: 12px; }
   .deck li:first-child { margin-left: 0; }
   .deck__c { rotate: 0deg; }
-  .rl { flex-direction: column; align-items: center; --h: min(74svh, calc(100cqi * 16 / 9)); }
-  .rl__grid { display: flex; align-self: stretch; overflow-x: auto; margin: 0 calc(-1 * var(--side)); padding: 4px var(--side); scrollbar-width: none; }
-  .rl__grid li { flex: 0 0 30vw; aspect-ratio: 9 / 16; }
+  .rl { flex-direction: column; align-items: center; --h: min(max(440px, calc(100svh - var(--hdr) - 18vw * 16 / 9 - 46px)), calc(100cqi * 16 / 9)); }
+  .rl__grid { order: -1; display: flex; align-self: stretch; overflow-x: auto; margin: 0 calc(-1 * var(--side)); padding: 4px var(--side); scrollbar-width: none; }
+  .rl__grid li { flex: 0 0 18vw; aspect-ratio: 9 / 16; } .rl__th { border-radius: 10px; } .rl__tcap, .rl__th::after { display: none; } .rl__ic { top: 4px; right: 4px; width: 20px; height: 20px; } .rl__ic svg { width: 12px; height: 12px; }
   .ig { width: 100%; }
-  .iph { width: min(100%, 330px); }
+  .iph { width: min(100%, 330px, max(262px, calc((100svh - var(--hdr) - 15vw * 16 / 9 - 48px) * 9 / 19.5))); }
   .wall { grid-template-columns: repeat(3, 64vw); overflow-x: auto; margin: 0 calc(-1 * var(--side)) 12px; padding: 40px var(--side) 34px; border-radius: 0; scrollbar-width: none; }
   .fold-t { --ar: 4/3 !important; }
   .cs-card { --ar: 4/3 !important; }
@@ -1028,7 +1033,7 @@ ul.pgrid.mrow { display: flex; gap: clamp(10px, 1.2vw, 18px); padding-inline: va
   .cs-stories { grid-template-columns: 1fr; }
   .story-th { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .cs-cars { grid-template-columns: 1fr; }
-  .cs-cars .ig { justify-self: center; max-width: 470px; }
+  .cs-cars .ig { justify-self: center; max-width: 470px; } .cs-cars__side { order: -1; } /* las portadas para elegir, arriba */
   .cs-page .cs-t.cs-type { grid-template-columns: 1fr; }
   .cs-type__img { display: none; }
 }
@@ -1060,7 +1065,18 @@ ul.pgrid.mrow { display: flex; gap: clamp(10px, 1.2vw, 18px); padding-inline: va
 /* El papel (luminancia media ≈ 81 %) se multiplica encima de todo el panel: por eso el azul base es #7796BD ÷ 0,81 = #92B9E8
    y los trazos #D1F0FF; después de multiplicar dan, en promedio, #7796BD y #AAC3E4. */
 .cs-hero__panel { position: absolute; inset: calc(var(--p) * var(--m)); isolation: isolate; overflow: hidden; border-radius: calc(var(--p) * 40px); background: #92B9E8; animation: csPanel 1s cubic-bezier(.7, 0, .2, 1) both; }
-.cs-hero__panel::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--paper) center / cover; mix-blend-mode: multiply; filter: grayscale(1); pointer-events: none; }
+.cs-hero__panel::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--paper) center / cover; mix-blend-mode: multiply; pointer-events: none; }
+.cs-hero__top.is-out { --p: 1; }
+/* La entrada espera a que lleguen las imágenes (ready() en showcase.js) */
+.cs-hero.is-wait .cs-hero__top *, body:has(.cs-hero.is-wait) .hdr > *, body:has(.cs-hero.is-wait) .hdr::before { animation-play-state: paused !important; }
+/* Versión liviana (html.lite: táctil y Safari): mismas animaciones, pero cada pieza transiciona por su cuenta (sin --p) y sin filtros. */
+.cs-hero__grain { position: absolute; inset: 0; background-size: 256px; pointer-events: none; }
+.lite .cs-hero__top, .lite .cs-hero__top.is-out { --p: 0; transition: none; }
+.lite .cs-hero__panel { clip-path: inset(0 round 0px); animation-fill-mode: backwards; transition: clip-path 1s cubic-bezier(.65, 0, .35, 1); }
+.lite .is-out .cs-hero__panel { clip-path: inset(var(--m) round 40px); }
+.lite .cs-hero__logo, .lite .cs-hero__g, .lite .cs-hero__edges { transition: transform 1s cubic-bezier(.65, 0, .35, 1), scale 1s cubic-bezier(.65, 0, .35, 1), opacity .7s ease; }
+.lite .is-out .cs-hero__logo { transform: translateY(-7svh) scale(.68); opacity: 0; }
+.lite .is-out .cs-hero__g { scale: calc(1 + var(--s)); } .lite .is-out .cs-hero__edges { scale: 1.14; }
 @keyframes csPanel { from { clip-path: inset(12% 12% round 48px); } to { clip-path: inset(0 round 0); } }
 .cs-hero__strokes { position: absolute; inset: 0; width: 100%; height: 100%; color: #E2F6FF; }
 .cs-hero__strokes.is-tall { display: none; }
@@ -1121,7 +1137,7 @@ body:has(.cs-hero) .hdr > *, body:has(.cs-hero) .hdr::before { animation: csFade
 .cs-page.cs-motion [data-rise]:not([data-rise="mask"]):not(.is-seen) { opacity: 0; translate: 0 40px; }
 .cs-page.cs-motion [data-rise="mask"]:not(.is-seen) { clip-path: inset(100% 0 0 0); }
 .cs-page.cs-motion [data-chars] .ch__i { transition: translate .95s var(--ease); transition-delay: calc(var(--ci) * 22ms + .1s); }
-.cs-page.cs-motion [data-chars]:not(.is-seen) .ch__i { translate: 0 112%; }
+.cs-page.cs-motion [data-chars]:not(.is-seen) .ch__i { translate: 0 76%; }
 .cs-page.cs-motion [data-chars] .tag { transition: scale .7s var(--spring); transition-delay: calc(var(--n, 10) * 22ms + .35s); }
 .cs-page.cs-motion [data-chars]:not(.is-seen) .tag { scale: 0; }
 /* Hero sin papel ni trazos (p. ej. Plinth): panel de color liso (--hb) y formas de la marca asomando por los bordes.

@@ -62,8 +62,8 @@ document.addEventListener('pointerout', (e) => { const c = e.pointerType === 'mo
 document.addEventListener('focusin', (e) => { const c = cardOf(e); if (c?.matches(':focus-visible')) start(c); });
 document.addEventListener('focusout', (e) => { const c = cardOf(e); if (c) stop(c); });
 
-// Pantallas táctiles (sin mouse): el color se abre solo cuando la tarjeta pasa por el centro de la pantalla y se cierra al alejarse.
-// Solo el color: las piezas no corren ahí, para no gastar datos.
+// Pantallas táctiles (sin mouse): cuando la tarjeta queda en el centro de la pantalla se abre el color y pasan las piezas,
+// igual que con el mouse; al alejarse se cierra. Espera un instante para no cargar las que solo pasan de largo.
 const touch = matchMedia('(hover: none)');
 const BAND = 0.22; // distancia máxima al centro, en altos de pantalla
 let queued = false;
@@ -72,10 +72,13 @@ const center = () => {
   if (!touch.matches) return;
   document.querySelectorAll('a.pcard').forEach((c) => {
     const m = c.querySelector('.pcard__media');
-    if (!m?.querySelector('.pcard__rv')) return;
+    if (!m) return;
     const r = m.getBoundingClientRect();
-    c.classList.toggle('is-pv', r.height > 0 && Math.abs(r.top + r.height / 2 - innerHeight / 2) < innerHeight * BAND
-      && (!c.closest('.mrow') || Math.abs(r.left + r.width / 2 - innerWidth / 2) < r.width / 2)); // en la fila de "Más trabajos", solo la del medio
+    const on = r.height > 0 && Math.abs(r.top + r.height / 2 - innerHeight / 2) < innerHeight * BAND
+      && (!c.closest('.mrow') || Math.abs(r.left + r.width / 2 - innerWidth / 2) < r.width / 2); // en la fila de "Más trabajos", solo la del medio
+    if (on === !!c._near) return;
+    c._near = on; clearTimeout(c._nearT);
+    if (on) c._nearT = setTimeout(() => { if (c.isConnected) start(c); }, 160); else stop(c);
   });
 };
 const queue = () => { if (!queued && touch.matches) { queued = true; requestAnimationFrame(center); } };

@@ -155,7 +155,7 @@ export function showcase(p, more) {
     // [cx, cy, rx, ry, giro, capa]: aros a mano que se encadenan arriba y abajo y dejan libre el centro para el logo.
     // capa 0/1: al scrollear se abren a distinta velocidad.
     const strokes = (cls, vb, w, loops) => `<svg class="cs-hero__strokes ${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      ${list([0, 1], (c) => `<g filter="url(#csCrayon)"><g class="cs-hero__g" style="--s:${c ? 0.2 : 0.09}" fill="none" stroke="currentColor" stroke-linecap="round">
+      ${list([0, 1], (c) => `<g${LITE() ? '' : ' filter="url(#csCrayon)"'}><g class="cs-hero__g" style="--s:${c ? 0.2 : 0.09}" fill="none" stroke="currentColor" stroke-linecap="round">
         ${list(loops.map((l, i) => [l, i]).filter(([l]) => l[5] === c), ([[x, y, rx, ry, r], i]) =>
           `<path pathLength="1" style="--i:${i};--d:${(1.3 + ((i * 37) % 7) / 10).toFixed(1)}s" stroke-width="${w}" d="${loopPath(x, y, rx, ry, r, i + 1)}"/>`)}
       </g></g>`)}
@@ -179,13 +179,13 @@ export function showcase(p, more) {
     ]);
     // Formas en los bordes del panel (en lugar de los trazos, p. ej. Plinth): entran con rebote y al scrollear se abren.
     const edges = (H.edges || []).map((s, i) => `<img class="cs-hero__e${s.mobile ? ' is-m' : ''}" src="${esc(s.src)}" alt="" draggable="false" style="--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.rot}deg;--xm:${s.xm || s.x};--ym:${s.ym || s.y};--wm:${s.wm || s.w};--i:${i}">`).join('');
-    const panel = H.paper ? `<div class="cs-hero__panel" style="--paper:url('${esc(H.paper)}')">${crayon}${wide}${tall}</div>`
+    const panel = H.paper ? `<div class="cs-hero__panel" style="--paper:url('${esc(H.paper)}')">${LITE() ? '' : crayon}${wide}${tall}${LITE() ? '<i class="cs-hero__grain"></i>' : ''}</div>`
       : `<div class="cs-hero__panel is-flat" style="--hb:${esc(H.bg || 'var(--ink)')}"><div class="cs-hero__edges">${edges}</div></div>`;
     const L = { sector: 'Rubro', duration: 'Duración', solution: 'Solución', ...H.labels };
     const lw = [H.logoWidth && `--lw:${H.logoWidth}`, H.logoWidthMobile && `--lwm:${H.logoWidthMobile}`].filter(Boolean).join(';');
     const f = (H.shapes || []).map((s, i) => `<img class="cs-hero__f${s.right ? ' is-r' : ''}${s.mobile ? ' is-m' : ''}" src="${esc(s.src)}" alt="" draggable="false" style="--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.rot}deg;--s:${s.speed};--i:${i}">`).join('');
     return `
-<section class="cs-hero${H.entrance === 'soft' ? ' is-soft' : ''}${H.light ? ' is-light' : ''}" data-hero>
+<section class="cs-hero is-wait${H.entrance === 'soft' ? ' is-soft' : ''}${H.light ? ' is-light' : ''}" data-hero>
   <div class="cs-hero__stage">
     <div class="cs-hero__top">
       ${panel}
@@ -452,14 +452,38 @@ function sections(root) {
   appear([...page.querySelectorAll('.cs [data-chars], .cs [data-rise]')], 'is-seen'); // cuándo y en qué orden: motion.js
 }
 
-// Hero: un solo gesto (rueda, toque o tecla) hacia abajo lleva a la ficha con una transición por tiempo (no atada al
+// Versión liviana del hero (html.lite, la pone index.html en pantallas táctiles y Safari): sin el filtro de crayón, que ahí
+// se recalcula en cada cuadro y traba todo. El grano es una textura fija del color del fondo, encima de los trazos.
+const LITE = () => document.documentElement.classList.contains('lite');
+let grainUrl = '';
+function grain() {
+  if (grainUrl) return grainUrl;
+  const c = document.createElement('canvas'), n = c.width = c.height = 256, x = c.getContext('2d'), im = x.createImageData(n, n);
+  for (let i = 0; i < im.data.length; i += 4) { const v = (Math.random() + Math.random() + Math.random()) / 3; im.data.set([146, 185, 232, Math.max(0, v - 0.5) * 300], i); }
+  x.putImageData(im, 0, 0);
+  return (grainUrl = c.toDataURL());
+}
+// La entrada arranca recién con el logo, el papel y las formas ya descargados (2,5 s como mucho): con datos móviles
+// la animación terminaba antes de que llegaran las imágenes y no se veía.
+function ready(h) {
+  const g = h.querySelector('.cs-hero__grain'); if (g) g.style.backgroundImage = `url(${grain()})`;
+  const srcs = [...h.querySelectorAll('.cs-hero__logo img, .cs-hero__e')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.src);
+  const paper = h.querySelector('.cs-hero__panel').style.getPropertyValue('--paper').match(/url\(['"]?(.*?)['"]?\)/)?.[1];
+  if (paper) srcs.push(paper);
+  const load = (s) => { const i = new Image(); i.src = s; return i.decode().catch(() => {}); };
+  Promise.race([Promise.all(srcs.map(load)), new Promise((r) => setTimeout(r, 2500))]).then(() => requestAnimationFrame(() => h.classList.remove('is-wait')));
+}
+
+// Hero: un solo gesto (rueda o tecla) hacia abajo lleva a la ficha con una transición por tiempo (no atada al
 // scroll): el azul se achica a card (clase is-out → --p de 0 a 1), el logo se aleja y los trazos se abren mientras la
 // página se desliza sola. Hacia arriba desde la ficha vuelve al inicio. La ficha y las formas aparecen al verse.
 // (se anima siempre, aunque el sistema pida reducir movimiento: decisión del autor)
 function hero(h) {
   const top = h.querySelector('.cs-hero__top'), body = h.querySelector('.cs-hero__body');
   const fs = [...h.querySelectorAll('.cs-hero__f')];
-  let busy = false, ty = null;
+  let busy = false;
+  ready(h);
+  const touch = matchMedia('(hover: none)').matches; // con el dedo se scrollea normal: frenar el gesto pelea con la inercia del iPhone
   const target = () => Math.round(body.getBoundingClientRect().top + scrollY);
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const glide = (to, ms = 1100) => {
@@ -478,15 +502,6 @@ function hero(h) {
     else if (dir < 0 && scrollY > 0 && scrollY <= t + 8) { e.preventDefault(); top.classList.remove('is-out'); glide(0); }
   };
   const wheel = (e) => { if (!h.isConnected) return off(); if (!e.ctrlKey && e.deltaY) go(Math.sign(e.deltaY), e); };
-  const ts = (e) => { ty = e.touches[0].clientY; };
-  const tm = (e) => {
-    if (!h.isConnected) return off();
-    if (ty == null) { if (busy && e.cancelable) e.preventDefault(); return; }
-    const dy = ty - e.touches[0].clientY;
-    if (Math.abs(dy) < 8) return;
-    ty = null;
-    go(Math.sign(dy), { preventDefault: () => e.cancelable && e.preventDefault() });
-  };
   const key = (e) => {
     if (!h.isConnected) return off();
     if (e.target.closest?.('input, textarea, [contenteditable]')) return;
@@ -495,16 +510,14 @@ function hero(h) {
   };
   const sync = () => {
     if (!h.isConnected) return off();
-    if (!busy) top.classList.toggle('is-out', scrollY > innerHeight * 0.3);
+    if (!busy) top.classList.toggle('is-out', scrollY > (touch ? (top.classList.contains('is-out') ? 12 : 48) : innerHeight * 0.3));
     const b = body.getBoundingClientRect(), off2 = b.top + b.height / 2 - innerHeight / 2;
     if (b.bottom > -200 && b.top < innerHeight + 200) fs.forEach((f) => f.style.setProperty('--py', `${(-off2 * f.style.getPropertyValue('--s') * 0.2).toFixed(1)}px`));
   };
   const opt = { passive: false };
-  addEventListener('wheel', wheel, opt); addEventListener('touchstart', ts, { passive: true });
-  addEventListener('touchmove', tm, opt); addEventListener('keydown', key); addEventListener('scroll', sync, { passive: true });
+  addEventListener('wheel', wheel, opt); addEventListener('keydown', key); addEventListener('scroll', sync, { passive: true });
   function off() {
-    removeEventListener('wheel', wheel, opt); removeEventListener('touchstart', ts);
-    removeEventListener('touchmove', tm, opt); removeEventListener('keydown', key); removeEventListener('scroll', sync);
+    removeEventListener('wheel', wheel, opt); removeEventListener('keydown', key); removeEventListener('scroll', sync);
   }
   sync();
   // Apariciones de la ficha (por tiempo, apenas se ve cada bloque)
@@ -761,27 +774,38 @@ function pattern(box) {
   addEventListener('resize', () => (ctr = []), { passive: true });
 }
 
-// Feed: en escritorio la sección se "fija" y el scroll vertical la recorre en horizontal. En mobile: deslizar.
+// Feed: la sección se "fija" y el scroll vertical la recorre en horizontal, también en celular (ahí además se puede
+// deslizar de costado con el dedo, que mueve el mismo scroll, y el recorrido es un poco más corto).
 function hscroll(sec) {
   const pin = sec.querySelector('.hs__pin'), track = sec.querySelector('.hs__track'), bar = sec.querySelector('.hs__bar i');
   const mq = matchMedia('(min-width: 761px)');
-  let dist = 0;
+  let dist = 0, len = 1, from = 0;
+  const draw = () => {
+    const p = Math.min(1, Math.max(0, (from - sec.getBoundingClientRect().top) / len));
+    track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
+    bar.style.transform = `scaleX(${p.toFixed(3)})`;
+  };
   const size = () => {
-    if (!mq.matches) { sec.style.height = ''; track.style.transform = ''; return; }
-    dist = Math.max(0, track.scrollWidth - pin.clientWidth);
-    sec.style.height = `${dist + innerHeight}px`;
+    const h = pin.offsetHeight;
+    dist = Math.max(0, track.scrollWidth - pin.clientWidth); len = Math.max(1, dist * (mq.matches ? 1 : 0.7));
+    pin.style.setProperty('--ph', `${h}px`); from = parseFloat(getComputedStyle(pin).top) || 0;
+    sec.style.height = `${len + h}px`; draw();
   };
   new ResizeObserver(size).observe(track);
   size();
-  const mobileBar = () => (bar.style.transform = `scaleX(${(pin.scrollLeft / Math.max(1, pin.scrollWidth - pin.clientWidth)).toFixed(3)})`);
-  onScroll(sec, () => {
-    if (!mq.matches) return mobileBar();
-    const p = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / Math.max(1, dist)));
-    track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
-    bar.style.transform = `scaleX(${p.toFixed(3)})`;
+  onScroll(sec, draw);
+  let x = null, v = 0, t = 0;
+  pin.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { x = e.clientX; v = 0; t = e.timeStamp; } });
+  pin.addEventListener('pointermove', (e) => {
+    if (x === null || e.pointerType !== 'touch') return;
+    const d = (x - e.clientX) * (len / Math.max(1, dist)); v = d / Math.max(1, e.timeStamp - t); t = e.timeStamp; x = e.clientX;
+    scrollBy({ top: d, behavior: 'instant' });
   });
-  pin.addEventListener('scroll', () => { if (!mq.matches) mobileBar(); }, { passive: true });
+  pin.addEventListener('pointerup', () => { if (x !== null && Math.abs(v) > 0.2) scrollBy({ top: v * 260, behavior: 'smooth' }); x = null; });
+  pin.addEventListener('pointercancel', () => (x = null));
 }
+// En celular las opciones van arriba de lo que se mira: al elegir, el bloque se acomoda bajo la barra y se ven las dos cosas.
+const focusTop = (box) => { if (matchMedia('(max-width: 760px)').matches) box.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); };
 
 // Carruseles con interfaz de Instagram: uno visible a la vez (las slides viven en <template>); la lista cambia de
 // carrusel. Deslizar / arrastrar / flechas sobre la imagen; contador arriba y puntitos abajo.
@@ -816,7 +840,7 @@ function carousel(c) {
     like.classList.toggle('is-on', on); like.setAttribute('aria-pressed', on);
     stats[0].textContent = fmt(nums[0] + (on ? 1 : 0));
   });
-  btns.forEach((b) => b.addEventListener('click', () => load(+b.dataset.k)));
+  btns.forEach((b) => b.addEventListener('click', () => { load(+b.dataset.k); focusTop(c); }));
   c.querySelectorAll('.car__b').forEach((b) => b.addEventListener('click', () => go(at() + +b.dataset.dir)));
   tr.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at() - 1); } });
   tr.addEventListener('scroll', sync, { passive: true });
@@ -870,7 +894,7 @@ function story(el, root) {
   };
   el.querySelector('.story__nav--p').addEventListener('click', () => { if (!held) show(i - 1); });
   el.querySelector('.story__nav--n').addEventListener('click', () => { if (!held) show(i + 1); });
-  th.forEach((b) => b.addEventListener('click', () => { show(+b.dataset.go); el.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); }));
+  th.forEach((b) => b.addEventListener('click', () => { show(+b.dataset.go); const w = el.closest('.cs-stories'); if (matchMedia('(max-width: 760px)').matches && w) focusTop(w); else el.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); }));
   pp.addEventListener('click', () => { paused = !paused; el.classList.toggle('is-paused', paused); pp.setAttribute('aria-label', paused ? 'Reproducir' : 'Pausar'); syncVideo(); });
   let holdT;
   el.addEventListener('pointerdown', (e) => { if (pp.contains(e.target) || snd.contains(e.target)) return; holdT = setTimeout(() => { hold = true; el.classList.add('is-hold'); syncVideo(); }, 220); });
@@ -944,7 +968,7 @@ function reels(box) {
       main.dataset.alt = small.alt; cap.textContent = small.alt; draw();
       main.classList.remove('is-swap'); void main.offsetWidth; main.classList.add('is-swap');
       userPaused = false; start(); // lo eligió el usuario: arranca aunque el sistema pida menos movimiento
-      if (!vis) main.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+      if (matchMedia('(max-width: 760px)').matches) focusTop(box); else if (!vis) main.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
     });
   });
 }
