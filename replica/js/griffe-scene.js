@@ -11,7 +11,7 @@ const TEE = 'M557.2,92.5 666.5,110.9 714.5,114.4 759.5,110 806.5,97.1 830.3,92.5
 
 const FRASES = [ // [desde, hasta, texto, color]
   [-0.3, 1.12, 'Se dibuja.', PETRO], [1.3, 2.62, 'Se borda.', '#fff'], [2.85, 3.55, 'Se estampa.', '#fff'],
-  [3.75, 4.34, 'Se viste.', NEGRO], [4.72, 5.1, 'Explota.', NEGRO], [5.55, 9, 'Y sale a la cancha.', NEGRO],
+  [3.75, 4.34, 'Se viste.', NEGRO],
 ];
 
 export const griffeScene = (tag, M) => `
@@ -216,7 +216,7 @@ export function mountGriffe(sec) {
     if (on) tag.style.transform = `rotate(${(Math.sin(t * 1.5) * 3.2 * ss(u, 5.55, 5.9)).toFixed(3)}deg)`;
     const fl = u > 6.05; if (fl !== flip) { flip = fl; card.classList.toggle('is-flipped', fl); }
     const i = FRASES.findIndex((q) => u >= q[0] && u < q[1]);
-    if (i !== frase) { frase = i; cap.classList.toggle('is-on', i >= 0); cap.classList.toggle('is-mid', i === 3 || i === 4); if (i >= 0) { cap.textContent = FRASES[i][2]; cap.style.color = FRASES[i][3]; } }
+    if (i !== frase) { frase = i; cap.classList.toggle('is-on', i >= 0); cap.classList.toggle('is-mid', i === 3); if (i >= 0) { cap.textContent = FRASES[i][2]; cap.style.color = FRASES[i][3]; } }
   }
   const goal = () => { const r = sec.getBoundingClientRect(); return Math.max(-1, Math.min(FIN, (-r.top / Math.max(1, r.height - vh)) * FIN)); };
   const loop = (now) => {
