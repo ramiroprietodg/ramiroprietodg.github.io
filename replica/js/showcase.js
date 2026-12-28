@@ -474,7 +474,7 @@ function ready(h) {
   Promise.race([Promise.all(srcs.map(load)), new Promise((r) => setTimeout(r, 2500))]).then(() => requestAnimationFrame(() => h.classList.remove('is-wait')));
 }
 
-// Hero: un solo gesto (rueda o tecla) hacia abajo lleva a la ficha con una transición por tiempo (no atada al
+// Hero: un solo gesto (rueda, tecla o dedo) hacia abajo lleva a la ficha con una transición por tiempo (no atada al
 // scroll): el azul se achica a card (clase is-out → --p de 0 a 1), el logo se aleja y los trazos se abren mientras la
 // página se desliza sola. Hacia arriba desde la ficha vuelve al inicio. La ficha y las formas aparecen al verse.
 // (se anima siempre, aunque el sistema pida reducir movimiento: decisión del autor)
@@ -483,7 +483,7 @@ function hero(h) {
   const fs = [...h.querySelectorAll('.cs-hero__f')];
   let busy = false;
   ready(h);
-  const touch = matchMedia('(hover: none)').matches; // con el dedo se scrollea normal: frenar el gesto pelea con la inercia del iPhone
+  const touch = matchMedia('(hover: none)').matches;
   const target = () => Math.round(body.getBoundingClientRect().top + scrollY);
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const glide = (to, ms = 1100) => {
@@ -508,8 +508,37 @@ function hero(h) {
     const d = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
     if (d) go(d, e);
   };
+  // Con el dedo: el gesto se toma desde el primer movimiento, antes de que el teléfono empiece a scrollear. Así no hay
+  // inercia peleando con la transición. Si igual se llega al medio con impulso (gesto ya empezado), rest() lo completa.
+  let down = null, idle = 0, lastY = scrollY, way = 1;
+  const tstart = (e) => { down = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dir: null } : { dir: 0 }; };
+  const tmove = (e) => {
+    if (busy) { if (e.cancelable) e.preventDefault(); return; }
+    if (!down || !e.cancelable) return;
+    if (down.dir === null) {
+      const dx = down.x - e.touches[0].clientX, dy = down.y - e.touches[0].clientY;
+      if (!dx && !dy) return;
+      down.dir = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
+      if (down.dir) go(down.dir, e);
+    }
+  };
+  const tend = (e) => { if (!e.touches.length) { down = null; rest(); } };
+  const rest = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (busy || down || !h.isConnected) return;
+      const t = target();
+      if (scrollY > 8 && scrollY < t - 8) { top.classList.toggle('is-out', way > 0); glide(way > 0 ? t : 0, 700); }
+    }, 160);
+  };
+  if (touch) {
+    h.addEventListener('touchstart', tstart, { passive: true }); h.addEventListener('touchmove', tmove, { passive: false });
+    h.addEventListener('touchend', tend); h.addEventListener('touchcancel', tend);
+  }
   const sync = () => {
     if (!h.isConnected) return off();
+    if (touch && !busy) { if (scrollY !== lastY) way = Math.sign(scrollY - lastY); rest(); }
+    lastY = scrollY;
     if (!busy) top.classList.toggle('is-out', scrollY > (touch ? (top.classList.contains('is-out') ? 12 : 48) : innerHeight * 0.3));
     const b = body.getBoundingClientRect(), off2 = b.top + b.height / 2 - innerHeight / 2;
     if (b.bottom > -200 && b.top < innerHeight + 200) fs.forEach((f) => f.style.setProperty('--py', `${(-off2 * f.style.getPropertyValue('--s') * 0.2).toFixed(1)}px`));
