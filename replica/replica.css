@@ -1069,7 +1069,7 @@ ul.pgrid.mrow { display: flex; gap: clamp(10px, 1.2vw, 18px); padding-inline: va
 .cs-hero__top.is-out { --p: 1; }
 /* La entrada espera a que lleguen las imágenes (ready() en showcase.js) */
 .cs-hero.is-wait .cs-hero__top *, body:has(.cs-hero.is-wait) .hdr > *, body:has(.cs-hero.is-wait) .hdr::before { animation-play-state: paused !important; }
-/* Versión liviana (html.lite: táctil y Safari): mismas animaciones, pero cada pieza transiciona por su cuenta (sin --p) y sin filtros. */
+/* Versión liviana (html.lite: táctil, Safari y Firefox): mismas animaciones, pero cada pieza transiciona por su cuenta (sin --p) y sin filtros. */
 .cs-hero__grain { position: absolute; inset: 0; background-size: 256px; pointer-events: none; }
 .lite .cs-hero__top, .lite .cs-hero__top.is-out { --p: 0; transition: none; }
 .lite .cs-hero__panel { clip-path: inset(0 round 0px); animation-fill-mode: backwards; transition: clip-path 1s cubic-bezier(.65, 0, .35, 1); }

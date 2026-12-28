@@ -452,7 +452,7 @@ function sections(root) {
   appear([...page.querySelectorAll('.cs [data-chars], .cs [data-rise]')], 'is-seen'); // cuándo y en qué orden: motion.js
 }
 
-// Versión liviana del hero (html.lite, la pone index.html en pantallas táctiles y Safari): sin el filtro de crayón, que ahí
+// Versión liviana del hero (html.lite, la pone index.html en pantallas táctiles, Safari y Firefox): sin el filtro de crayón, que ahí
 // se recalcula en cada cuadro y traba todo. El grano es una textura fija del color del fondo, encima de los trazos.
 const LITE = () => document.documentElement.classList.contains('lite');
 let grainUrl = '';
