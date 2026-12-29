@@ -1,10 +1,12 @@
 // Griffe — piezas nuevas diseñadas en SVG con el sistema de la marca (Griffe-Marca: negro, petróleo, flúor y blanco;
 // logo Wide Black Italic, PP Agrandir Narrow, Inter Bold con > <, y la serif itálica de "Crea tu historia").
 // En la web, PP Agrandir se reemplaza por Archivo (ancho variable: expandida e itálica para títulos, angosta para textos).
-// Recursos: estallido de rayos, sello ondulado, óvalo, chevron del logo, > < y el bordado.
+// Recursos: los de Ramiro (griffe-recursos.js, función rec): trama, flor, triangulos, aspa y petalos, con relleno o a línea.
+// El estallido, el sello y el óvalo solo valen como en sus piezas originales (fondo del logo, Crea tu historia); star/seal/oval/chev sueltos quedan en piezas sin usar.
 // Fotos: Unsplash (licencia libre) en assets/projects/Griffe/web/fotos/, a color o en duotono petróleo.
 // Remeras: mockups recortados de las texturas de tela (remera-blanca/petroleo/fluor/negra.png).
 // Las piezas animadas llevan su <style> con clases con prefijo (g1-, g2-, g3-). Datos y textos de las piezas: propuesta.
+import { REC } from './griffe-recursos.js';
 const W = '/assets/projects/Griffe/web';
 export const P = { negro: '#11190C', petroleo: '#084D6E', fluor: '#E1FF00', blanco: '#FFFFFF', gris: '#F1F1EF' };
 const { negro, petroleo, fluor, blanco, gris } = P;
@@ -22,6 +24,10 @@ const lines = (fn, x, y, s, arr, lh, o) => arr.map((t, i) => fn(x, y + i * lh, s
 
 // ── Recursos gráficos ──
 const f1 = (v) => +v.toFixed(1);
+// Recurso de Ramiro centrado en (cx, cy), de s de lado; linea = grosor del trazo (0 = con relleno)
+const rec = (n, cx, cy, s, c, { rot = 0, linea = 0 } = {}) => `<path transform="translate(${f1(cx - s / 2)} ${f1(cy - s / 2)}) scale(${(s / 418).toFixed(4)}) rotate(${rot} 209 209)" d="${REC[n]}" ${linea ? `fill="none" stroke="${c}" stroke-width="${f1((linea * 418) / s)}" stroke-linejoin="round"` : `fill="${c}"`}/>`;
+// El mismo contorno como hueco de una ventana (ver win)
+const hueco = (n, cx, cy, s) => REC[n].replace(/([\d.]+),([\d.]+)/g, (_, a, b) => `${f1(cx + (a / 418 - 0.5) * s)},${f1(cy + (b / 418 - 0.5) * s)}`);
 // Estallido de rayos (como el fondo del logo): R = radio de las puntas, r = radio interno
 const star = (cx, cy, R, r, n, c, rot = 0) => {
   const p = [];
@@ -98,10 +104,10 @@ export const posts = {
     ${I(70, 1270, 30, 'SUBLIMADA · BORDADA · TALLES XS A XXXL', { c: negro, ls: 1 })}`),
   boceto: post(gris, 'Del boceto a la cancha', `
     ${lines(S, 66, 300, 220, ['Del', 'boceto', 'a la', 'cancha.'], 232, { c: negro })}
-    ${seal(840, 230, 150, fluor)}${lines(N, 840, 200, 46, ['PRENDAS', 'CON', 'IDENTIDAD'], 46, { a: 'middle' })}
-    ${oval(820, 1150, 220, 92, -22, petroleo)}${lines(I, 820, 1140, 30, ['DISEÑAMOS CON VOS', 'CADA PIEZA'], 38, { a: 'middle', c: blanco, tr: 'rotate(-22 820 1150)' })}`),
+    ${rec('flor', 830, 240, 360, fluor)}${lines(N, 830, 212, 50, ['PRENDAS', 'CON', 'IDENTIDAD'], 50, { a: 'middle' })}
+    ${rec('flor', 880, 1170, 320, petroleo, { linea: 4 })}${lines(I, 880, 1140, 30, ['DISEÑAMOS', 'CON VOS', 'CADA PIEZA'], 44, { a: 'middle', c: petroleo })}`),
   running: post(negro, 'Kits para running clubs', `${ph('corredor-ciudad', 0, 0, 1080, 960, petroleo, 0.7)}
-    <rect y="900" width="1080" height="450" fill="${fluor}"/>${chev(640, 860, 380, fluor)}
+    <rect y="900" width="1080" height="450" fill="${fluor}"/>${rec('triangulos', 885, 765, 270, fluor)}
     ${X(60, 1050, 125, 'RUNNING')}${X(60, 1195, 125, 'CLUB')}
     ${I(64, 1286, 30, '&gt; KITS PARA GRUPOS DE ENTRENAMIENTO &lt;', { ls: 1 })}`),
   tecnicas: post(negro, '¿Bordado o sublimado?', `
@@ -121,7 +127,7 @@ const paso = (n, t, txts, nc, tc, bodyc) => `${X(66, 220, 190, n, { c: nc })}${X
 const swatch = (c) => { const src = c === 'negra' ? 'tela-2' : 'tela-1'; const tint = { petroleo, fluor }[c]; return `<g style="isolation:isolate"><image href="${W}/${src}.jpg" x="-650" y="-400" width="2380" height="2300" style="filter:grayscale(1) ${c === 'negra' ? 'brightness(4.5) contrast(2.2) brightness(.5)' : 'brightness(.6) contrast(4) brightness(1.25)'}"/>${tint ? `<rect x="140" y="470" width="800" height="640" fill="${tint}" style="mix-blend-mode:multiply"/>` : ''}</g>`; };
 const tela = (bg, n, nombre, desc, usos, tc, swatch, ac) => post(bg, `Telas · ${nombre}`, `
   ${X(66, 200, 160, n, { c: ac })}${X(70, 320, 80, nombre.toUpperCase(), { c: tc })}${N(72, 400, 54, desc, { c: tc })}
-  <svg x="150" y="480" width="780" height="620" viewBox="150 480 780 620">${swatch}</svg>${win(140, 470, 800, 640, bg, circ(540, 790, 300))}<circle cx="540" cy="790" r="300" fill="none" stroke="${ac}" stroke-width="10"/>
+  <svg x="150" y="480" width="780" height="620" viewBox="150 480 780 620">${swatch}</svg>${win(140, 470, 800, 640, bg, hueco('flor', 540, 790, 560))}${rec('flor', 540, 790, 610, ac, { linea: 5 })}
   ${I(72, 1190, 28, 'IDEAL PARA', { c: ac, ls: 3 })}${N(72, 1260, 54, usos, { c: tc })}`);
 export const carousels = [
   {
@@ -144,7 +150,7 @@ export const carousels = [
     title: 'Telas para cada deporte', text: 'Guía rápida para elegir la tela según el uso.', stats: [356, 22, 48, 171],
     slides: [
       post(negro, 'Telas · portada', `${phc('gimnasio-barra', 0, 0, 1080, 1350)}<rect width="1080" height="1350" fill="${negro}" opacity=".45"/>
-        ${seal(880, 220, 150, fluor)}${lines(I, 880, 210, 30, ['GUÍA', 'RÁPIDA'], 38, { a: 'middle' })}
+        ${rec('flor', 860, 230, 320, fluor)}${lines(I, 860, 222, 38, ['GUÍA', 'RÁPIDA'], 46, { a: 'middle' })}
         ${X(66, 1020, 78, 'TELAS PARA', { c: blanco })}${X(66, 1120, 78, 'CADA DEPORTE', { c: fluor })}${arrow(1290, fluor)}`),
       tela(gris, '01', 'Dry-fit', 'Liviana, respirable y de secado rápido.', 'Fútbol · Running · Entrenamiento', negro, swatch('blanca'), petroleo),
       tela(petroleo, '02', 'Micropiqué', 'Textura fina que no se pega al cuerpo.', 'Básquet · Vóley · Pádel', blanco, swatch('petroleo'), fluor),
@@ -248,12 +254,12 @@ export const camisetaFlip = {
 // ── Etiquetas y packaging ──
 // Etiqueta colgante (frente y dorso; cuelga del hilo)
 export const hangtag = {
-  front: { alt: 'Etiqueta colgante · frente', ratio: '7/10', svg: svg(700, 1000, fluor, `${star(350, 560, 620, 400, 18, '#d4f000', 0)}<circle cx="350" cy="80" r="26" fill="${negro}" opacity=".85"/>
+  front: { alt: 'Etiqueta colgante · frente', ratio: '7/10', svg: svg(700, 1000, fluor, `${rec('petalos', 350, 540, 1100, '#d4f000')}<circle cx="350" cy="80" r="26" fill="${negro}" opacity=".85"/>
     ${logo(100, 420, 500, 'negro')}${I(350, 900, 28, '&gt; IDENTIDAD TEXTIL &lt;', { a: 'middle', ls: 3 })}`) },
   back: { alt: 'Etiqueta colgante · dorso', ratio: '7/10', svg: svg(700, 1000, petroleo, `<circle cx="350" cy="80" r="26" fill="${negro}" opacity=".85"/>
     ${X(70, 250, 64, 'CAMISETA', { c: fluor })}${N(72, 310, 40, 'Training · Dry-fit', { c: blanco })}
     ${['TALLE  M', 'COLOR  PETRÓLEO', 'TELA  100% POLIÉSTER', 'LAVAR A MANO EN FRÍO'].map((t, i) => `<path d="M70 ${400 + i * 80}H630" stroke="${blanco}" stroke-opacity=".25" stroke-width="2"/>${I(70, 450 + i * 80, 28, t, { c: blanco, ls: 1 })}`).join('')}
-    ${seal(560, 830, 80, fluor)}${I(560, 822, 20, 'HECHO EN', { a: 'middle' })}${I(560, 850, 20, 'BS. AS.', { a: 'middle' })}
+    ${rec('flor', 560, 830, 180, fluor)}${I(560, 822, 20, 'HECHO EN', { a: 'middle' })}${I(560, 850, 20, 'BS. AS.', { a: 'middle' })}
     ${N(70, 900, 34, 'griffe · Buenos Aires', { c: blanco })}`) },
 };
 // Etiqueta de cuello tejida, bolsa y stickers
@@ -278,7 +284,7 @@ export const vivas = {
     <g class="gv-spin">${seal(486, 556, 208, fluor)}</g>${lines(N, 486, 482, 62, ['PRENDAS', 'QUE HABLAN', 'POR SÍ', 'MISMAS'], 60, { a: 'middle' })}
     <g class="gv-osc">${oval(808, 756, 254, 122, -28, petroleo)}${lines(S, 808, 716, 41, ['Cuidamos Cada Detalle', 'Para Que El Resultado', 'Hable Por Vos.'], 50, { a: 'middle', c: blanco, tr: 'rotate(-28 808 756)' })}</g>`),
   temporada: viva('Temporada 2025', '4/5', 1080, 1350, petroleo, `.gv-y{animation:gvY 1.2s steps(1) infinite}.gv-w{animation-delay:-.6s}@keyframes gvY{0%{fill:#fff}50%{fill:${fluor}}}`,
-    `${ph('corredor-atardecer', 0, 0, 1080, 1350, petroleo, 0.8)}${star(1040, 120, 330, 210, 18, fluor, 6)}${logo(70, 76, 250, 'blanco')}
+    `${ph('corredor-atardecer', 0, 0, 1080, 1350, petroleo, 0.8)}${rec('petalos', 960, 130, 560, fluor)}${logo(70, 76, 250, 'blanco')}
     ${X(66, 1010, 100, 'TEMPORADA', { c: fluor, cls: 'gv-y gv-w' })}${X(66, 1180, 200, '2025', { c: blanco, cls: 'gv-y' })}${I(70, 1250, 34, '&gt; NUEVA LÍNEA TRAINING &lt;', { c: blanco, ls: 2 })}`),
   // Checklist (idea de un posteo real de la cuenta @griffe_ind): los botones se prenden de a uno
   checklist: viva('Checklist para un entrenamiento perfecto', '4/5', 1080, 1350, negro, `.gv-k{animation:6s steps(1) infinite}${[0, 1, 2, 3].map((i) => `.gv-k${i}{animation-name:gvK${i}}.gv-p${i}{animation-name:gvP${i}}@keyframes gvK${i}{0%{fill:#ffffff40}${10 + i * 13}%,100%{fill:${fluor}}}@keyframes gvP${i}{0%{transform:none}${10 + i * 13}%,100%{transform:translateX(58px)}}`).join('')}`,
@@ -290,9 +296,9 @@ export const vivas = {
 
 // Posteos nuevos con frases reales de la cuenta @griffe_ind, llevados al sistema de la marca (petróleo, flúor, itálica expandida)
 export const cuenta = {
-  atleta: post(negro, 'Sos un atleta, entrená como uno', `<rect width="1080" height="1350" fill="${petroleo}"/><image href="${W}/fotos/atleta-largada.jpg" x="0" y="-260" width="1080" height="1620" style="filter:grayscale(1) brightness(1.35);mix-blend-mode:screen"/><defs><linearGradient id="gcA" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="${petroleo}" stop-opacity="0"/><stop offset=".74" stop-color="${petroleo}"/></linearGradient></defs><rect width="1080" height="1350" fill="url(#gcA)"/>${star(1010, 170, 270, 170, 18, fluor, 6)}${logo(66, 70, 230, 'blanco')}
+  atleta: post(negro, 'Sos un atleta, entrená como uno', `<rect width="1080" height="1350" fill="${petroleo}"/><image href="${W}/fotos/atleta-largada.jpg" x="0" y="-260" width="1080" height="1620" style="filter:grayscale(1) brightness(1.35);mix-blend-mode:screen"/><defs><linearGradient id="gcA" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="${petroleo}" stop-opacity="0"/><stop offset=".74" stop-color="${petroleo}"/></linearGradient></defs><rect width="1080" height="1350" fill="url(#gcA)"/>${rec('aspa', 900, 190, 250, fluor)}${logo(66, 70, 230, 'blanco')}
     ${X(60, 1050, 158, 'SOS UN', { c: blanco })}${X(60, 1196, 158, 'ATLETA', { c: fluor })}${I(66, 1270, 34, '&gt; ENTRENÁ COMO UNO &lt;', { c: blanco, ls: 2 })}`),
-  comodo: post(fluor, 'Si estás cómodo, lo demás fluye', `<defs><clipPath id="gcO"><ellipse cx="540" cy="700" rx="640" ry="330" transform="rotate(-18 540 700)"/></clipPath></defs>
+  comodo: post(fluor, 'Si estás cómodo, lo demás fluye', `<defs><clipPath id="gcO"><path d="${hueco('flor', 640, 692, 700)}"/></clipPath></defs>
     <g clip-path="url(#gcO)">${ph('corredores-movimiento', -120, 60, 1320, 1320, petroleo, 0.6)}</g>
     ${X(60, 190, 126, 'SI ESTÁS')}${X(60, 312, 126, 'CÓMODO,')}${S(430, 1170, 150, 'lo demás', {})}${S(640, 1290, 150, 'fluye.', {})}${logo(66, 1180, 230, 'negro')}`),
   moverte: piece(1900, 1000, petroleo, 'Hecho para moverte', '19/10', `${ph('corredor-ruta', -60, -270, 2850, 1309, petroleo, 0.78)}

@@ -6,12 +6,14 @@
   <title>Plinth — Ramiro Prieto</title>
   <meta name="robots" content="noindex">
   <meta name="description" content="Ramiro Prieto, diseñador gráfico y multimedia: branding, redes sociales y multimedia. Portfolio y CV.">
-  <!-- Tipografías: Poppins (cuerpo 400, bajadas 500, negritas 600, "PORT" 800; el efecto del hero recorre 100–900) + Times New Roman itálica (títulos, del sistema). Pasitos usa Neulis Cursive Bold en contornos SVG (es de Adobe Fonts). Anton/Roboto: Plinth. Archivo (ancho variable, en lugar de PP Agrandir) + Inter: Griffe. -->
+  <!-- Tipografías: Poppins (cuerpo 400, bajadas 500, negritas 600, "PORT" 800; el efecto del hero recorre 100–900) + Times New Roman itálica (títulos, del sistema). Pasitos usa Neulis Cursive Bold en contornos SVG (es de Adobe Fonts). Anton/Roboto: Plinth. Archivo (ancho variable, en lugar de PP Agrandir) + Inter: Griffe. Playfair Display: Alcaraz. -->
   <!-- Android no trae Times New Roman (pone Noto Serif): ahí los títulos usan Tinos, que tiene las mismas medidas. En el resto no se descarga. -->
   <script>(function (c, u) { if (/Android/i.test(u)) c.add('android'); if (matchMedia('(hover: none)').matches || /^((?!chrom|android|edg).)*safari|firefox/i.test(u)) c.add('lite'); })(document.documentElement.classList, navigator.userAgent);</script>
+  <!-- Inicio: el título se pide enseguida, para que ya esté al entrar -->
+  <script>if (location.pathname === '/') ['titulo-portfolio.png'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = '/replica/assets/' + f; l.fetchPriority = 'high'; document.head.append(l); });</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Anton&family=Roboto:wght@400;700;900&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Inter:wght@400;700;900&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Anton&family=Roboto:wght@400;700;900&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Inter:wght@400;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,700;1,900&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap">
   <link rel="stylesheet" href="/replica/replica.css">
   <link rel="stylesheet" href="/replica/unboxing.css">
   <link rel="modulepreload" href="/replica/js/main.js">
@@ -34,7 +36,9 @@
   <link rel="modulepreload" href="/src/core/dom.js">
   <link rel="modulepreload" href="/src/demo/art.js">
   <link rel="modulepreload" href="/replica/js/showcase.js">
+  <link rel="modulepreload" href="/replica/js/birome.js">
   <link rel="modulepreload" href="/replica/js/mix.js">
+  <link rel="modulepreload" href="/replica/js/trazos-sobre.js">
   <link rel="modulepreload" href="/src/data/previews.js">
   <link rel="modulepreload" href="/src/data/plinth-art.js">
   <link rel="modulepreload" href="/src/data/griffe-art.js">
@@ -42,7 +46,11 @@
   <link rel="modulepreload" href="/src/data/almada-art.js">
   <link rel="modulepreload" href="/replica/js/showcase-cine.js">
   <link rel="modulepreload" href="/replica/js/griffe-scene.js">
+  <link rel="modulepreload" href="/replica/js/plinth-formas.js">
+  <link rel="modulepreload" href="/replica/js/gafete.js">
+  <link rel="modulepreload" href="/replica/js/trazo.js">
   <link rel="modulepreload" href="/replica/js/unboxing/section.js">
+  <link rel="modulepreload" href="/src/data/griffe-recursos.js">
   <link rel="modulepreload" href="/replica/js/unboxing/util.js">
   <link rel="modulepreload" href="/replica/js/unboxing/viewer.js">
   <script type="module" src="/replica/js/main.js"></script>

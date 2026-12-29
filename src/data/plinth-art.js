@@ -10,30 +10,20 @@ const { verde, azul, verdeClaro, rojo, naranja, amarillo, negro, blanco } = P;
 const crema = '#F3E6C4';
 
 // ── Piezas básicas ──
-// Formas de la marca (caja de 200 × 200). El azul es un círculo entero.
-const SH = {
-  flor: '<circle cx="100" cy="100" r="50"/><circle cx="100" cy="48" r="44"/><circle cx="149.5" cy="83.9" r="44"/><circle cx="130.6" cy="142.1" r="44"/><circle cx="69.4" cy="142.1" r="44"/><circle cx="50.5" cy="83.9" r="44"/>',
-  circ: '<circle cx="100" cy="100" r="92"/>',
-  tri: '<path stroke-width="14" stroke-linejoin="round" d="M42 28L178 100L42 172Z"/>',
-  cor: '<path d="M100 178C58 146 16 118 16 74C16 44 39 22 66 22C82 22 94 31 100 46C106 31 118 22 134 22C161 22 184 44 184 74C184 118 142 146 100 178Z"/>',
-  hojas: '<ellipse cx="100" cy="45" rx="90" ry="25"/><ellipse cx="100" cy="100" rx="90" ry="25"/><ellipse cx="100" cy="155" rx="90" ry="25"/>',
-  rombo: '<path d="M100 10L190 100L100 190L10 100Z"/>',
-};
-// Forma centrada en (x, y), de s de lado, girada r grados (sx: achica en x para la perspectiva de la pulsera)
-const sh = (n, x, y, s, r, c, sx = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${((s / 200) * sx).toFixed(3)} ${(s / 200).toFixed(3)}) translate(-100 -100)" fill="${c}" stroke="${c}" stroke-width="0">${SH[n]}</g>`;
+// Formas de la marca: los PNG de Ramiro (web/formas/Recurso 1 a 6.png), sin redibujar. No tienen otro color que el suyo.
+// [archivo, ancho y alto en una caja de 200, giro base] (hojas acostadas y cuadrado en rombo, como en su afiche de apertura)
+const SH = { tri: [1, 160, 160, 0], hojas: [2, 154, 180, 90], rombo: [3, 128, 128, 45], cuad: [3, 160, 160, 0], flor: [4, 172, 190, 0], circ: [5, 184, 184, 0], cor: [6, 176, 158, 0] };
+// Forma centrada en (x, y), de s de lado, girada r grados (el color que se pasa ya no se usa; sx: achica en x para la perspectiva de la pulsera)
+const sh = (n, x, y, s, r, c, sx = 1) => { const [k, w, h, b] = SH[n]; return `<g transform="translate(${x} ${y}) scale(${((s / 200) * sx).toFixed(3)} ${(s / 200).toFixed(3)}) rotate(${r + b})"><image href="${W}/formas/Recurso%20${k}.png" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/></g>`; };
 // Envoltorio animado (la animación va en el <g> de afuera para no pisar el transform de la forma)
 const an = (cls, delay, body, style = '') => `<g class="${cls}" style="animation-delay:${delay}s;${style}">${body}</g>`;
-// Ojo de las categorías (del afiche programático) con su ícono adentro
-const ICON = {
-  play: (c) => `<path d="M-17 -22L25 0L-17 22Z" fill="${c}"/>`,
-  heart: (c) => sh('cor', 0, 3, 50, 0, c),
-  square: (c) => `<rect x="-19" y="-19" width="38" height="38" fill="${c}"/>`,
-  flor: (c) => sh('flor', 0, 0, 46, 0, c),
-  hojas: (c) => sh('hojas', 0, 0, 50, 0, c),
-};
-const eye = (x, y, w, icon, c, fill = blanco) => `<g transform="translate(${x} ${y}) scale(${(w / 200).toFixed(3)})"><path d="M-96 0Q0 -84 96 0Q0 84 -96 0Z" fill="${fill}"/>${ICON[icon](c)}</g>`;
+// Ojo de las categorías: los PNG de Ramiro (web/formas/Ojo 1 a 6.png)
+const OJO = { play: 1, hojas: 2, square: 3, flor: 4, circ: 5, heart: 6 };
+const eye = (x, y, w, icon) => `<image href="${W}/formas/Ojo%20${OJO[icon]}.png" x="${(x - w * 0.48).toFixed(1)}" y="${(y - w * 0.292).toFixed(1)}" width="${(w * 0.96).toFixed(1)}" height="${(w * 0.584).toFixed(1)}"/>`;
+// La forma sola de cada categoría (sobre fondos claros, donde el ojo blanco se pierde)
+const FORMA = { play: 'tri', hojas: 'hojas', square: 'cuad', flor: 'flor', heart: 'cor' };
 const CATS = [
-  ['play', naranja, 'LARGOMETRAJES'], ['heart', rojo, 'PREMIERES'], ['square', azul, 'DOCUMENTALES'],
+  ['play', naranja, 'LARGOMETRAJES'], ['heart', rojo, 'PREMIERES'], ['square', verde, 'DOCUMENTALES'],
   ['flor', amarillo, 'CORTOMETRAJES'], ['hojas', verdeClaro, 'CONFERENCIAS'],
 ];
 // Textos: Anton (marcaria) y Roboto (institucional)
@@ -49,7 +39,7 @@ const phc = (n, x, y, w, h, pos = 'xMidYMid') => `<image href="${W}/fotos/${n}.j
 const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 const ell = (cx, cy, rx, ry) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
 const arch = (x, y, w, h) => `M${x} ${y + h}V${y + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2}V${y + h}Z`;
-const win = (x, y, w, h, bg, holes) => `<path fill="${bg}" fill-rule="evenodd" d="M${x - 1} ${y - 1}h${w + 2}v${h + 2}h${-w - 2}Z${holes}"/>`;
+const win = (x, y, w, h, bg, holes) => `<path fill="${bg}" fill-rule="evenodd" d="M${x - 5} ${y - 5}h${w + 10}v${h + 10}h${-w - 10}Z${holes}"/>`;
 const svg = (w, h, bg, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${extra}><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>`;
 const piece = (w, h, bg, alt, ratio, body) => ({ svg: svg(w, h, bg, body), alt, ratio });
 const post = (bg, alt, body) => piece(1080, 1080, bg, alt, '1/1', body);
@@ -131,7 +121,7 @@ export const carousels = [
         ${T(90, 400, 200, 'AGUA Y')}${T(90, 610, 200, 'REPELENTE', { c: amarillo })}
         ${R(90, 710, 36, 'AGOSTO EN AUSTIN ES CALUROSO.', { w: 700 })}${R(90, 765, 36, 'HAY PUNTOS DE HIDRATACIÓN GRATIS.', { w: 700 })}
         <path d="M930 170C930 170 1010 270 1010 330A80 80 0 0 1 850 330C850 270 930 170 930 170Z" fill="${blanco}"/>
-        ${ph('manos-publico', 0, 860, 1080, 490, azul, 0.75)}${sh('circ', 980, 860, 220, 0, amarillo)}${sh('cor', 110, 860, 180, -15, rojo)}`),
+        ${ph('manos-publico', 0, 860, 1080, 490, azul, 0.75)}${sh('flor', 980, 860, 220, 0, amarillo)}${sh('cor', 110, 860, 180, -15, rojo)}`),
       slide(negro, 'Kit · la pulsera siempre puesta', `${R(90, 140, 40, '03', { c: amarillo, ls: 3 })}
         ${phc('manos-pulseras', 140, 160, 800, 800)}${win(140, 160, 800, 800, negro, circ(540, 560, 398))}
         ${sh('cor', 950, 240, 190, -15, rojo)}${sh('hojas', 120, 900, 180, 0, verdeClaro)}
@@ -186,7 +176,7 @@ const edges916 = `${sh('tri', 90, 120, 330, 200, naranja)}${sh('flor', 1010, 330
   ${sh('cor', 1070, 1120, 250, -90, rojo)}${sh('hojas', 60, 1700, 250, 0, verdeClaro)}${sh('rombo', 990, 1850, 320, 0, verde)}`;
 const sched = [
   ['play', naranja, 'LARGOMETRAJES', '12:00 · 15:00 · 19:00'], ['heart', rojo, 'PREMIERE', 'ALONE TOGETHER · 17:00'],
-  ['square', azul, 'DOCUMENTALES', '13:00 · 14:20 · 19:00'], ['flor', amarillo, 'CORTOMETRAJES', '12:00 · 18:50'],
+  ['square', blanco, 'DOCUMENTALES', '13:00 · 14:20 · 19:00'], ['flor', amarillo, 'CORTOMETRAJES', '12:00 · 18:50'],
   ['hojas', verdeClaro, 'CONFERENCIAS', '15:00 · 19:00'],
 ];
 export const stories = [
@@ -201,7 +191,7 @@ export const stories = [
     ${R(540, 1740, 40, 'PLINTHFILMFEST.COM', { a: 'middle', c: negro, ls: 2 })}`),
   story(verde, 'Encuesta', `${sh('circ', 990, 260, 280, 0, azul)}${sh('flor', 1000, 1800, 320, 0, amarillo)}
     ${T(90, 540, 170, '¿QUÉ NO TE')}${T(90, 720, 170, 'PERDÉS?', { c: amarillo })}
-    ${CATS.slice(0, 4).map(([ic, c, name], k) => `${pill(90, 820 + k * 170, 900, 130, blanco)}${eye(195, 885 + k * 170, 130, ic, c, verde)}${T(290, 912 + k * 170, 66, name, { c: negro })}${R(940, 902 + k * 170, 30, `${[38, 27, 21, 14][k]}%`, { a: 'end', c: verde })}`).join('')}
+    ${CATS.slice(0, 4).map(([ic, c, name], k) => `${pill(90, 820 + k * 170, 900, 130, blanco)}${sh(FORMA[ic], 195, 885 + k * 170, 96, 0)}${T(290, 912 + k * 170, 66, name, { c: negro })}${R(940, 902 + k * 170, 30, `${[38, 27, 21, 14][k]}%`, { a: 'end', c: verde })}`).join('')}
     ${R(540, 1580, 36, 'VOTÁ Y COMPARTÍ', { a: 'middle', c: verdeClaro, ls: 4 })}`),
   story(rojo, 'Hoy: Somewhere You Feel Free', `${sh('hojas', 70, 300, 240, 0, verdeClaro)}${sh('rombo', 1000, 260, 280, 0, verde)}
     ${R(540, 380, 50, 'HOY · DOMINGO 22', { a: 'middle', c: negro, ls: 3 })}
@@ -280,28 +270,30 @@ export const leader = {
     <path d="M0 450H1600M800 0V900" stroke="${negro}" stroke-width="5"/><g class="cd-w"><path d="M800 450V150A300 300 0 0 1 1100 450Z" fill="${negro}" opacity=".22"/></g>
     ${['3', '2', '1'].map((n, i) => `<g class="cd-n" style="animation-delay:${i}s">${T(800, 600, 420, n, { a: 'middle', c: negro })}</g>`).join('')}
     <rect class="cd-x" width="1600" height="900" fill="${blanco}" opacity="0"/>
-    <g class="cd-i"><rect width="1600" height="900" fill="${negro}"/>${[['tri', 100, 90, 300, 200, naranja], ['flor', 1500, 120, 260, 0, amarillo], ['circ', 120, 760, 240, 0, azul], ['cor', 1500, 760, 240, -20, rojo], ['hojas', 380, 800, 150, 0, verdeClaro], ['rombo', 1220, 820, 170, 0, verde]].map(([n, x, y, s, r, c], i) => an('cd-p', 0.1 * i, sh(n, x, y, s, r, c))).join('')}
-      ${an('cd-p', 0.4, logo(700, 90, 200))}${T(800, 640, 120, 'PLINTH FILM FEST', { a: 'middle' })}${R(800, 730, 42, 'AL AIRE LIBRE · AGOSTO 2021', { a: 'middle', c: amarillo, ls: 4 })}</g></svg>`,
+    <g class="cd-i"><rect width="1600" height="900" fill="#F6EEE4"/>${[['tri', 100, 90, 300, 200, naranja], ['flor', 1500, 120, 260, 0, amarillo], ['circ', 120, 760, 240, 0, azul], ['cor', 1500, 760, 240, -20, rojo], ['hojas', 380, 800, 150, 0, verdeClaro], ['rombo', 1220, 820, 170, 0, verde]].map(([n, x, y, s, r, c], i) => an('cd-p', 0.1 * i, sh(n, x, y, s, r, c))).join('')}
+      ${an('cd-p', 0.4, logo(690, 70, 220, 'negro'))}${T(800, 660, 150, 'PLINTH FILM FEST', { a: 'middle', c: negro })}${R(800, 740, 46, '20 · 21 · 22 AGOSTO 2021', { a: 'middle', c: negro, ls: 4 })}</g></svg>`,
 };
-// Pantalla jardín: placa de título de la premiere (el ojo parpadea, las formas flotan).
+// Pantallas laterales del escenario: el logo y el nombre
+export const lateral = { w: 960, h: 500, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" preserveAspectRatio="none"><rect width="960" height="500" fill="#07040d"/>${logo(90, 62, 296)}${T(440, 232, 176, 'PLINTH')}${T(440, 404, 132, 'FILM FEST', { c: amarillo })}</svg>` };
+// Pantalla de premieres: placa de título (el ojo parpadea, las formas flotan). Lo de abajo al centro queda detrás de las butacas.
 export const titleCard = {
-  w: 1600, h: 1000,
-  svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none"><style>.tc-e{transform-box:fill-box;transform-origin:center;animation:tcE 4s infinite}.tc-fl{animation:tcF 5s ease-in-out infinite}.tc-u{animation:tcU 6s cubic-bezier(.2,.8,.2,1) infinite}
+  w: 1600, h: 900,
+  svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none"><style>.tc-e{transform-box:fill-box;transform-origin:center;animation:tcE 4s infinite}.tc-fl{animation:tcF 5s ease-in-out infinite}.tc-u{animation:tcU 6s cubic-bezier(.2,.8,.2,1) infinite}
     @keyframes tcE{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}@keyframes tcF{50%{transform:translateY(-24px)}}@keyframes tcU{0%{transform:translateY(80px);opacity:0}10%,90%{transform:none;opacity:1}100%{opacity:0}}</style>
-    <rect width="1600" height="1000" fill="${verde}"/>${an('tc-fl', 0, sh('flor', 180, 820, 320, 0, amarillo))}${an('tc-fl', -2, sh('circ', 1440, 860, 280, 0, azul))}${an('tc-fl', -1, sh('hojas', 1460, 170, 220, 0, verdeClaro))}
-    <g class="tc-e">${eye(220, 210, 280, 'heart', rojo)}</g>
-    ${an('tc-u', 0, R(800, 300, 52, 'PREMIERE · VIERNES 20 · 17:00', { a: 'middle', c: amarillo, ls: 5 }))}${an('tc-u', 0, T(800, 570, 260, 'ALONE', { a: 'middle' }))}${an('tc-u', 0, T(800, 840, 260, 'TOGETHER', { a: 'middle', c: amarillo }))}</svg>`,
+    <rect width="1600" height="900" fill="${verde}"/>${an('tc-fl', 0, sh('flor', 180, 720, 300, 0, amarillo))}${an('tc-fl', -2, sh('circ', 1440, 730, 260, 0, azul))}${an('tc-fl', -1, sh('hojas', 1450, 170, 210, 0, verdeClaro))}
+    <g class="tc-e">${eye(190, 160, 230, 'heart', rojo)}</g>
+    ${an('tc-u', 0, R(800, 214, 48, 'PREMIERE · VIERNES 20 · 17:00', { a: 'middle', c: amarillo, ls: 5 }))}${an('tc-u', 0, T(800, 478, 250, 'ALONE', { a: 'middle' }))}${an('tc-u', 0, T(800, 738, 250, 'TOGETHER', { a: 'middle', c: amarillo }))}</svg>`,
 };
-// Pendones para columnas de alumbrado (300 × 900)
-const banner = (bg, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 900"><rect width="300" height="900" fill="${bg}"/>${body}<rect width="300" height="14" fill="#2a2a2a"/><rect y="886" width="300" height="14" fill="#2a2a2a"/></svg>`;
+// Pendones para columnas de alumbrado (300 × 940). Adelante: texto grande en vertical, un color y una forma. Atrás: bloques apilados y el logo.
+const pendon = (bg, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 940" preserveAspectRatio="none"><rect width="300" height="940" fill="${bg}"/>${body}</svg>`;
+const frente = (bg, fg, shape) => pendon(bg, `${sh(shape, 92, 118, 158, 0)}
+  ${T(34, 228, 172, 'PLINTH', { c: fg, tr: 'rotate(90 34 228)' })}${T(196, 228, 92, '2021', { c: fg, tr: 'rotate(90 196 228)' })}
+  ${T(34, 824, 45, '20-22 AGOSTO', { c: fg })}${T(34, 878, 45, 'AUSTIN, TX', { c: fg })}`);
+const pila = (list) => pendon(negro, `${list.map((n, k) => (n ? `<image href="${W}/formas/Bloque%20${n}.png" y="${k * 300}" width="300" height="300"/>` : logo(62, k * 300 + 38, 176))).join('')}${R(150, 929, 25, '20 · 21 · 22 AGO', { a: 'middle' })}`);
 export const banners = {
-  logo: banner(negro, `${sh('flor', 270, 40, 110, 0, amarillo)}${logo(60, 70, 180)}${R(150, 380, 40, 'AGO 2021', { a: 'middle', c: amarillo, ls: 3 })}
-    ${T(150, 560, 150, '20', { a: 'middle' })}${T(150, 710, 150, '21', { a: 'middle', c: amarillo })}${T(150, 860, 150, '22', { a: 'middle' })}`),
-  aire: banner(amarillo, `${eye(150, 150, 220, 'play', naranja, negro)}${T(190, 525, 112, 'AIRE LIBRE', { a: 'middle', c: negro, tr: 'rotate(-90 190 525)' })}${sh('circ', 150, 830, 120, 0, azul)}`),
-  plinth: banner(verde, `${sh('flor', 150, 120, 160, 0, amarillo)}${T(200, 540, 200, 'PLINTH', { a: 'middle', c: amarillo, tr: 'rotate(-90 200 540)' })}${R(150, 860, 40, 'FILM FEST', { a: 'middle', ls: 2 })}`),
-  premieres: banner(rojo, `${eye(150, 140, 220, 'heart', rojo)}${T(195, 570, 150, 'PREMIERES', { a: 'middle', tr: 'rotate(-90 195 570)' })}${R(150, 860, 56, '17:00', { a: 'middle', c: negro })}`),
+  amarillo: frente(amarillo, negro, 'circ'), rojo: frente(rojo, negro, 'tri'), azul: frente(azul, negro, 'flor'),
+  pilaA: pila([5, 1, 2]), pilaB: pila([6, 2, 4]), pilaC: pila([0, 4, 6]),
 };
-
 // ── Reels animados (9:16) ──
 export const reels = [
   {
@@ -337,16 +329,17 @@ export const reels = [
       <g class="r3-l">${[0, 2800].map((o) => ['HERE BEFORE', 'OUR FATHER', 'RECOVERY', 'BANTÚ MAMA', 'BEST SUMMER EVER', 'THE THOUSAND', 'HOW IT ENDS', 'WITCH HUNT', 'SPRING VALLEY', 'MADE FOR LOVE', '4 FEET HIGH', 'FEMME', 'SASQUATCH', 'CRUEL SUMMER', 'THE JOURNEY', 'SISTERS', 'OPERA', 'BRUISER', 'SOAK', 'PLAY IT SAFE']
         .map((t, i) => T(80, 420 + o + i * 140, 112, t, { c: [blanco, amarillo, negro, blanco, verdeClaro][i % 5] })).join('')).join('')}</g>
       <rect width="1080" height="300" fill="${azul}"/>${T(80, 230, 150, 'LINE UP 2021')}${sh('flor', 990, 150, 200, 0, amarillo)}
-      <rect y="1480" width="1080" height="200" fill="${rojo}"/>${R(80, 1598, 46, 'PLINTHFILMFEST.COM', { ls: 3 })}${eye(940, 1580, 180, 'play', naranja)}</svg>`,
+      <rect y="1480" width="1080" height="200" fill="${rojo}"/>${R(80, 1598, 46, 'PLINTHFILMFEST.COM', { ls: 3 })}${eye(845, 1580, 160, 'play', naranja)}</svg>`,
   },
 ];
 
 // ── Acreditaciones ──
 // Pulseras de tela (una por día + general): banda en perspectiva con las formas estampadas, placa de PVC y traba.
 const band = (id, bg, cols, main, sub, accent, tileBg, label) => {
+  const formas = [['flor', amarillo], ['circ', azul], ['tri', naranja], ['cor', rojo], ['hojas', verdeClaro]].filter(([, c]) => c !== bg).map(([n]) => n); // sin la del color de la tela
   const pts = [];
   for (let k = 0; k <= 16; k++) { const a = Math.PI * (0.03 + 0.94 * (k / 16)); pts.push([500 + 360 * Math.cos(a), 335 + 150 * Math.sin(a), Math.sin(a)]); }
-  const shapes = pts.map(([x, y, s], k) => (s > 0.25 ? sh(['flor', 'circ', 'tri', 'cor', 'hojas'][k % 5], x.toFixed(1), y.toFixed(1), 56, k % 2 ? 8 : -8, cols[k % cols.length], s) : '')).join('');
+  const shapes = pts.map(([x, y, s], k) => (s > 0.25 ? sh(formas[k % formas.length], x.toFixed(1), y.toFixed(1), 56, k % 2 ? 8 : -8, cols[k % cols.length], s) : '')).join('');
   const front = 'M140 300A360 150 0 0 0 860 300L860 370A360 150 0 0 1 140 370Z';
   return {
     alt: label, label, ratio: '880/480', bg: tileBg,
@@ -380,17 +373,37 @@ const qr = (x, y, s, seed = 7) => {
   const f = (fx, fy) => `<rect x="${fx}" y="${fy}" width="${7 * c}" height="${7 * c}"/><rect x="${fx + c}" y="${fy + c}" width="${5 * c}" height="${5 * c}" fill="${blanco}"/><rect x="${fx + 2 * c}" y="${fy + 2 * c}" width="${3 * c}" height="${3 * c}"/>`;
   return `<rect x="${x - c}" y="${y - c}" width="${s + 2 * c}" height="${s + 2 * c}" fill="${blanco}"/><g fill="${negro}">${cells.join('')}${f(x, y)}${f(x + (n - 7) * c, y)}${f(x, y + (n - 7) * c)}</g>`;
 };
+// Kit de bienvenida: el sobre abierto con dos tarjetas adentro y la pulsera encima (composición de la foto que pasó Ramiro).
+// La pulsera es un recorte de su propia foto (brazalete-1.jpg). Los <svg> de adentro recortan sin usar ids.
+const som = (y, b, o) => `style="filter:drop-shadow(${Math.round(y * 0.45)}px ${y}px ${b}px rgba(0,0,0,${o}))"`;
+const bloq = (n, x, y, s) => `<image href="${W}/formas/Bloque%20${n}.png" x="${x}" y="${y}" width="${s + 0.6}" height="${s + 0.6}"/>`;
+export const sobre = { alt: 'Sobre de bienvenida', ratio: '1800/1217', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1217">
+  <defs><linearGradient id="kitLuz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="kitDentro" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></linearGradient></defs>
+  <rect width="1800" height="1217" fill="#E9E5DB"/><image href="${W}/fotos/textura-papel.jpg" width="1800" height="1400" preserveAspectRatio="none" opacity=".4" style="mix-blend-mode:multiply"/>
+  <g transform="translate(330 232) rotate(-2.2 570 480)">
+    <g ${som(20, 22, 0.42)}><path d="M0 400L22 64Q25 40 50 40H1090Q1115 40 1118 64L1140 400V460H0Z" fill="${rojo}"/></g><path d="M0 400L22 64Q25 40 50 40H1090Q1115 40 1118 64L1140 400V460H0Z" fill="url(#kitDentro)"/>
+    <g ${som(8, 12, 0.45)}><g transform="translate(600 -178) rotate(9)"><svg width="468" height="624" viewBox="0 0 468 624">
+      ${[4, 1, 2, 6, 0, 5, 3, 4, 1, 5, 2, 6].map((n, i) => (n ? bloq(n, (i % 3) * 156, Math.floor(i / 3) * 156, 156) : `<rect x="156" y="156" width="156.6" height="156.6" fill="${negro}"/>${logo(187, 175, 94)}`)).join('')}</svg></g></g>
+    <g ${som(8, 12, 0.5)}><g transform="translate(62 78) rotate(-3.5)"><rect width="660" height="440" rx="4" fill="${crema}"/>
+      ${T(40, 98, 76, '¡LLEGÓ LA HORA!', { c: rojo })}${T(40, 172, 58, 'ESTA ES TU PULSERA', { c: negro })}${logo(540, 32, 84, 'negro')}
+      ${['Es tu entrada a los tres días de Plinth Film Fest.', 'Ponétela antes de salir de casa y no te la saques', 'hasta el domingo: abre todas las pantallas.'].map((t, i) => R(40, 214 + i * 31, 24.5, t, { c: negro, w: 500 })).join('')}</g></g>
+    <g ${som(-3, 7, 0.55)}><path d="M0 392Q0 386 7 386H40Q52 386 56 396L60 402H1080L1084 396Q1088 386 1100 386H1133Q1140 386 1140 392V900H0Z" fill="${negro}"/></g>
+    <svg x="0" y="402" width="1140" height="498" viewBox="0 0 1140 498">${sh('hojas', 60, 452, 250, 90)}${sh('tri', 600, 470, 200, -90)}${sh('cor', 1106, 96, 230, -28)}${sh('flor', 1106, 462, 236, 12)}${logo(784, 170, 184)}</svg>
+    <path d="M0 402H1140V900H0Z" fill="url(#kitLuz)"/><path d="M60 403H1080" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+  </g>
+  <image href="${W}/pulsera-recorte.png" x="150" y="650" width="900" height="384" transform="rotate(-1 600 840)" ${som(16, 12, 0.6)}/>
+</svg>` };
 export const badge = {
   front: { alt: 'Credencial de prensa · frente', ratio: '7/10', svg: svg(700, 1000, negro, `
-    <rect width="700" height="130" fill="${amarillo}"/><rect x="290" y="26" width="120" height="22" rx="11" fill="#2b2a27"/>${T(350, 112, 64, 'PRENSA', { a: 'middle', c: negro })}
-    ${logo(46, 170, 120)}${R(654, 215, 24, 'PLINTH FILM FEST 2021', { a: 'end' })}${R(654, 252, 20, '20 · 21 · 22 AGO · AUSTIN, TX', { a: 'end', c: verdeClaro, w: 700 })}
-    <circle cx="350" cy="470" r="130" fill="${azul}"/>${T(350, 520, 130, 'VR', { a: 'middle' })}${sh('flor', 460, 370, 80, 0, amarillo)}${sh('cor', 236, 580, 66, -15, rojo)}
-    ${T(350, 690, 70, 'VALENTINA RÍOS', { a: 'middle' })}${R(350, 740, 26, 'REVISTA CONTRAPLANO · CRÍTICA', { a: 'middle', c: amarillo })}
+    <rect width="700" height="340" fill="${amarillo}"/>${R(46, 174, 25, '20 · 21 · 22 AGO · AUSTIN, TX', { c: negro })}${T(42, 312, 134, 'PRENSA', { c: negro })}${logo(516, 142, 140, 'negro')}
+    <circle cx="350" cy="488" r="112" fill="${azul}"/>${T(350, 532, 112, 'RP', { a: 'middle' })}${sh('flor', 446, 404, 76, 0, amarillo)}${sh('cor', 250, 584, 64, -15, rojo)}
+    ${T(350, 690, 70, 'RAMIRO PRIETO', { a: 'middle' })}${R(350, 740, 26, 'DISEÑADOR GRÁFICO', { a: 'middle', c: amarillo })}
     ${CATS.map(([ic, c], k) => eye(110 + k * 120, 850, 96, ic, c)).join('')}${R(350, 950, 22, 'ACREDITACIÓN N° PFF21-0482', { a: 'middle', w: 700, ls: 2 })}`) },
   back: { alt: 'Credencial de prensa · dorso', ratio: '7/10', svg: svg(700, 1000, crema, `
-    ${T(60, 120, 70, 'ACCESOS', { c: negro })}
-    ${[['play', naranja, 'PANTALLA PRINCIPAL'], ['heart', rojo, 'PANTALLA LAGO'], ['flor', amarillo, 'DOMO DE CORTOS'], ['hojas', verdeClaro, 'CARPA DE CONFERENCIAS'], ['square', azul, 'ZONA DE PRENSA']]
-      .map(([ic, c, t], k) => `${eye(110, 200 + k * 80, 84, ic, c, negro)}${R(175, 211 + k * 80, 28, t, { c: negro })}<path d="M610 ${196 + k * 80}l14 14 26-30" fill="none" stroke="${verde}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+    ${T(60, 126, 62, 'ACCESOS', { c: negro })}
+    ${[['play', naranja, 'PANTALLA PRINCIPAL'], ['heart', rojo, 'PANTALLA LAGO'], ['flor', amarillo, 'DOMO DE CORTOS'], ['hojas', verdeClaro, 'CARPA DE CONFERENCIAS'], ['square', verde, 'ZONA DE PRENSA']]
+      .map(([ic, c, t], k) => `${sh(FORMA[ic], 110, 200 + k * 80, 62, 0)}${R(175, 211 + k * 80, 28, t, { c: negro })}<path d="M610 ${196 + k * 80}l14 14 26-30" fill="none" stroke="${verde}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
     ${qr(70, 640, 230)}
     ${R(350, 680, 24, 'CREDENCIAL PERSONAL', { c: negro })}${R(350, 714, 24, 'E INTRANSFERIBLE', { c: negro })}
     ${R(350, 768, 20, 'VÁLIDA DEL 20 AL 22', { c: verde, w: 700 })}${R(350, 798, 20, 'DE AGOSTO DE 2021.', { c: verde, w: 700 })}${R(350, 838, 20, 'PRESENTALA CON', { c: verde, w: 700 })}${R(350, 868, 20, 'TU DOCUMENTO.', { c: verde, w: 700 })}

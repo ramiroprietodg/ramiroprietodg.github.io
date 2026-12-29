@@ -6,6 +6,7 @@ import { projects, getProject, byCategory, pageProjects } from '/src/data/projec
 import { copy } from './copy.js';
 import { esc, list, R, pic, visual, btn, arrow, bigTitle, head, loop, cards, artOf, copyBtn } from './ui.js';
 import { showcase, mountShowcase } from './showcase.js';
+import { birome } from './birome.js';
 import { mix, mountMix } from './mix.js';
 
 const C = copy;
@@ -13,7 +14,7 @@ const paras = (v) => list([].concat(v || []), (t) => `<p>${esc(t)}</p>`);
 // Carrusel del inicio: piezas elegidas en site.strip. Cada una lleva a su proyecto (o a su sección de Popurrí).
 // La segunda vuelta es copia para que la cinta no tenga fin: queda fuera del teclado y de los lectores de pantalla.
 const stripArt = (s, p) => {
-  if (!s.art) return `<img src="/assets/projects/${s.src}" alt="" loading="lazy" decoding="async" draggable="false" style="${s.pos ? `object-position:${s.pos};` : ''}${s.bg ? `object-fit:contain;padding:16%;background:${s.bg}` : ''}">`;
+  if (!s.art) return `<img src="/assets/projects/${s.src}" alt="" loading="lazy" decoding="async" draggable="false" style="${s.pos ? `object-position:${s.pos};` : ''}${s.bg ? `object-fit:contain;padding:16%;background:${s.bg}` : ''}">${s.video ? `<video data-src="/assets/projects/${s.video}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>` : ''}`;
   const y = { '0%': 'YMin', '100%': 'YMax' }[(s.pos || '').split(' ')[1]] || 'YMid';
   return (artOf(p, s.art)?.svg || '').replace('<svg', `<svg preserveAspectRatio="xMid${y} slice"`);
 };
@@ -39,7 +40,7 @@ function profile() {
   return `
 <section class="ficha" id="${P.id}" aria-label="Sobre mí">
   <div class="ficha__col ficha__col--l">
-    <figure class="ficha__photo" data-rise="mask"><span class="ficha__img"><img src="${P.photo}" alt="${esc(P.photoAlt)}" loading="lazy" data-par="in"></span><figcaption class="ficha__badge"><i aria-hidden="true"></i>${esc(P.badge)}</figcaption></figure>
+    <div class="fphoto"><figure class="ficha__photo" data-rise="lado"><span class="ficha__img"><img src="${P.photo}" alt="${esc(P.photoAlt)}" loading="lazy" data-par="in"></span><figcaption class="ficha__badge"><i aria-hidden="true"></i>${esc(P.badge)}</figcaption></figure></div>
     <div class="fblock">${h(P.dataTitle)}<dl class="fdata" data-rise="list">${list([...P.data, ...links], ([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.startsWith('<') ? v : esc(v)}</dd></div>`)}</dl></div>
   </div>
   <div class="fblock ficha__about">${h(P.aboutTitle)}<div class="fblock__p" data-rise><p data-fill>${esc(P.about.join(' '))}</p></div></div>
@@ -67,13 +68,13 @@ function home() {
     html: `
 <section class="hero" aria-labelledby="hero-t">
   <div class="hero__head" data-par="hero">
-    <h1 class="big wm" id="hero-t" aria-label="${esc(`${H.big}${H.it} — ${H.lead} ${H.sub}`)}" data-chars data-stretch>
-      <span class="big__line wm__line" aria-hidden="true"><span class="wm__big">${esc(H.big)}</span><em class="it">${esc(H.it)}</em></span>
+    <h1 class="big wm" id="hero-t" aria-label="${esc(`${H.big}${H.it} — ${H.lead} ${H.sub}`)}">
+      <span class="wm__box" aria-hidden="true"><img class="wm__in" src="/replica/assets/titulo-portfolio.png" width="2310" height="594" alt="" decoding="sync" fetchpriority="high" draggable="false"></span>${birome()}
     </h1>
-    <p class="hero__sub" data-rise><strong>${esc(H.lead)}</strong> ${esc(H.sub)}</p>
+    <p class="hero__sub" data-rise><span class="hl"><strong>${esc(H.lead)}</strong> ${esc(H.sub)}<img class="hl__i" src="/replica/assets/resaltador-1.png" width="1629" height="54" alt="" draggable="false"></span></p>
   </div>
 </section>
-<div class="band" aria-hidden="true"><div class="band__track" data-marquee>${list(Array(8).fill(C.home.marquee), (m) => list(m, (w) => `<span>${esc(w)}</span><i>•</i>`))}</div></div>
+<div class="band" aria-hidden="true"><div class="band__track" data-marquee>${list(Array(8).fill(C.home.marquee), (m) => list(m, ([n, w]) => `<img src="/replica/assets/biro/${n}.svg" width="${w}" height="1490" alt="" draggable="false"><i>•</i>`))}</div></div>
 
 ${profile()}
 
@@ -85,10 +86,6 @@ ${profile()}
   <div class="shead shead--left">${bigTitle(C.home.worksTitle, { tag: 'h2', cls: 'big--section big--left' })}</div>
   ${cards(featured.slice(0, 3), 'pgrid--3')}
   <p class="works__all center" data-rise>${btn(C.home.moreBtn, R('/work'), { cls: 'btn--dark' })}</p>
-</section>
-
-<section class="more" aria-hidden="true">
-  ${bigTitle(C.home.moreTitle, { tag: 'h2', cls: 'big--accent big--more', pills: C.home.morePills.map((t, i) => ({ t, at: [i, [56, 8, 72][i]], r: [6, -5, 4][i] })) })}
 </section>
 `,
   };

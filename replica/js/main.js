@@ -134,7 +134,7 @@ $('#footer').innerHTML = `
     <div class="ftr__social" data-rise>${list(socials(), (s) => `<a href="${esc(s.url)}">${esc(s.label)} <span aria-hidden="true">↗</span></a>`)}</div>
     <div class="ftr__loc" data-rise><p>${esc(site.contact.location || '')}</p><p class="ftr__copy">${esc(C.footer.copyright)}</p></div>
   </div>
-  ${bigTitle([C.brand], { tag: 'p', cls: 'big--wordmark' })}
+  <p class="ftr__name" role="img" aria-label="${esc(C.brand)}" data-rise="escribe"></p>
 </footer>`;
 
 // ── Galería (trabajos sin página propia) ──

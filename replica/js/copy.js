@@ -8,13 +8,11 @@ export const copy = {
   cv: 'Descargar CV',
 
   home: {
-    // Hero (logo "PORTfolio"): palabra pesada (su peso sigue al cursor) + cursiva serif + bajada.
+    // Hero: el título es una imagen (replica/assets/titulo-portfolio.png); big + it es su texto para lectores de pantalla. Debajo, la bajada.
     hero: { big: 'PORT', it: 'folio', lead: 'Diseño Gráfico |', sub: 'Branding, Redes Sociales y Multimedia' },
-    marquee: ['Branding', 'Redes sociales', 'Multimedia', 'Motion'],
+    marquee: [['branding', 3711], ['redes-sociales', 5659], ['multimedia', 5285], ['motion', 2701]], // palabras dibujadas en Biro Script Plus (assets/biro/*.svg) y su ancho
     worksEyebrow: 'Selección',
     worksTitle: ['Proyectos destacados'],
-    moreTitle: ['Podría seguir,', 'pero para eso', 'hay una página.'],
-    morePills: ['Se pone bueno', 'Muy práctico', 'Hay más'],
     moreBtn: 'Ver todos los proyectos',
     servicesEyebrow: 'Áreas',
     servicesTitle: ['Lo que', 'sé hacer'],
@@ -29,7 +27,7 @@ export const copy = {
   // Ficha "Sobre mí" (debajo del hero). Datos del CV.
   profile: {
     id: 'sobre-mi',
-    photo: '/replica/assets/foto-ramiro.jpg', // PROVISORIA: reemplazar por una foto definitiva
+    photo: '/replica/assets/ramiro-prieto.jpg',
     photoAlt: 'Retrato de Ramiro Prieto',
     badge: 'Disponible para trabajar',
     aboutTitle: ['Sobre mí'],
@@ -38,6 +36,8 @@ export const copy = {
       'Trabajé de forma freelance y en agencias, junto a equipos de marketing y comunicación. Me muevo entre el branding, las redes y el motion, y disfruto los proyectos donde diseño, estrategia y producción van de la mano.',
       'Busco sumarme a un equipo donde aportar criterio visual, orden y ganas de seguir aprendiendo.',
     ],
+    // Frases marcadas a mano en el texto de arriba (trazos-sobre.js). Tienen que estar escritas igual que en el texto.
+    aboutMarks: [['resaltado-1', 'diseñador gráfico y multimedia. Desde 2018'], ['ovalo', 'personalidad:'], ['resaltado-2', 'criterio visual, orden y ganas de seguir aprendiendo.']],
     skills: ['Branding', 'Identidad visual', 'Redes sociales', 'Contenido multimedia', 'Motion graphics', 'Edición audiovisual'],
     dataTitle: ['Mis datos'],
     data: [
@@ -51,7 +51,7 @@ export const copy = {
     areasTitle: ['Áreas'],
     softTitle: ['Habilidades'],
     toolsTitle: ['Herramientas'],
-    tools: [['Ai', 'Illustrator'], ['Ps', 'Photoshop'], ['Id', 'InDesign'], ['Pr', 'Premiere Pro'], ['Ae', 'After Effects'], ['Au', 'Audition'], ['Xd', 'Adobe XD'], ['Fi', 'Figma'], ['Cc', 'CapCut'], ['Ca', 'Canva']],
+    tools: [['Ps', 'Photoshop'], ['Ai', 'Illustrator'], ['Pr', 'Premiere Pro'], ['Ae', 'After Effects'], ['Fi', 'Figma'], ['Cc', 'CapCut'], ['Au', 'Audition'], ['Cl', 'Claude'], ['Id', 'InDesign'], ['Xd', 'Adobe XD'], ['Ca', 'Canva']],
     expTitle: ['Experiencia'],
     exp: [
       { role: 'Diseñador Gráfico', org: 'Freelance', when: '2018 – Actualidad', where: 'Remoto', points: [

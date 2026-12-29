@@ -1,7 +1,7 @@
 // Griffe — contenido del caso de estudio (página /work/griffe, mismo recorrido que Pasitos: ver replica/js/showcase.js).
 // Imágenes optimizadas en assets/projects/Griffe/web/ (los originales quedan en assets/projects/Griffe/).
 // Logos recortados con fondo transparente desde "Logo 3.png" (blanco, negro, flúor, petróleo).
-// Formas de la marca en SVG (web/formas/): rayos (estallido), sello, óvalo, chevron y flechas > <, en cada color.
+// Recursos de Ramiro en SVG (web/formas/, desde Recurso 25 a 32.png): trama, flor, triangulos, aspa y petalos con relleno; flor-linea, aspa-linea y triangulos-linea; en cada color.
 // Textos de descripción y solución: provisorios, corregir a gusto.
 const W = '/assets/projects/Griffe/web';
 const img = (path, alt, ratio, extra = {}) => ({ src: `${W}/${path}`, alt, ratio, ...extra });
@@ -47,29 +47,22 @@ export const griffe = {
       logo: `${W}/logo-fluor.png`,
       bg: P.petroleo,
       logoWidth: 'min(66vw, 96svh)', logoWidthMobile: '78vw',
-      // Formas en los bordes del panel: x/y = esquina superior izquierda (en % del panel), w = ancho, rot = giro.
+      // Cuatro recursos grandes, uno por esquina y a la misma distancia del borde; en diagonal: relleno (tono sobre tono) y línea, todo en tono petróleo para no competir con el logo.
       edges: [
-        { src: F('rayos', 'fluor'), x: '-9%', y: '-22%', w: '30vw', rot: 0, mobile: true, xm: '-26%', ym: '-8%', wm: '62vw' },
-        { src: F('sello', 'blanco'), x: '84%', y: '6%', w: '15vw', rot: 0, mobile: true, xm: '72%', ym: '6%', wm: '34vw' },
-        { src: F('flechas', 'fluor'), x: '5%', y: '60%', w: '10vw', rot: 0 },
-        { src: F('ovalo', 'negro'), x: '-6%', y: '72%', w: '24vw', rot: 0, mobile: true, xm: '-18%', ym: '80%', wm: '50vw' },
-        { src: F('rayos', 'negro'), x: '82%', y: '66%', w: '24vw', rot: 12, mobile: true, xm: '62%', ym: '82%', wm: '50vw' },
-        { src: F('chevron', 'blanco'), x: '62%', y: '78%', w: '16vw', rot: -6 },
-      ],
+        ['petalos-tono', 0, 0], ['flor-linea-tono', 1, 0], ['triangulos-linea-tono', 0, 1], ['aspa-tono', 1, 1],
+      ].map(([n, r, b]) => ({ src: `${W}/formas/${n}.svg`, w: '34vw', x: r ? 'calc(100% - 23.5vw)' : '-10.5vw', y: b ? 'calc(100% - 23.5vw)' : '-10.5vw', rot: 0,
+        mobile: true, wm: '72vw', xm: r ? 'calc(100% - 50vw)' : '-22vw', ym: b ? 'calc(100% - 50vw)' : '-22vw' })),
       sector: 'Indumentaria deportiva · Clubes, equipos y empresas',
       about: 'Griffe diseña y confecciona líneas de indumentaria deportiva para clubes, equipos, empresas e instituciones que buscan calidad, coherencia y propósito en cada prenda. Desde Buenos Aires, convierte cada proyecto en identidad textil: camisetas, shorts, buzos y camperas con personalidad propia.',
       labels: { duration: 'Año' },
       years: '2025',
       duration: 'Diseño de marca y redes · Buenos Aires',
-      // Formas a los costados de la ficha (igual que en Pasitos)
-      shapes: [
-        { src: F('rayos', 'fluor'), x: '-3%', y: '2%', w: 'clamp(96px, 13vw, 210px)', rot: -10, speed: 0.5, mobile: true },
-        { src: F('flechas', 'petroleo'), x: '-1%', y: '62%', w: 'clamp(76px, 9vw, 150px)', rot: 0, speed: 0.25 },
-        { src: F('sello', 'petroleo'), x: '-1.5%', y: '8%', w: 'clamp(90px, 11vw, 190px)', rot: 0, speed: 0.35, right: true, mobile: true },
-        { src: F('ovalo', 'fluor'), x: '1%', y: '44%', w: 'clamp(90px, 12vw, 200px)', rot: 10, speed: 0.6, right: true },
-        { src: F('chevron', 'negro'), x: '-1%', y: '78%', w: 'clamp(100px, 13vw, 220px)', rot: -8, speed: 0.3, right: true, mobile: true },
-      ],
-      solution: 'Diseñé una marca con actitud de camiseta de los 90: el nombre en una tipografía expandida e itálica, con un chevron que marca la velocidad, sobre un estallido de rayos flúor y petróleo. El sistema suma un sello ondulado, el óvalo, las flechas > < y una serif itálica para las frases, y funciona igual estampado, bordado o en las redes.', // provisorio
+      // Recursos en los blancos de la ficha: tres en los márgenes (izquierda arriba, derecha arriba y abajo) y dos grandes debajo del año.
+      icons: {
+        side: [{ src: F('petalos', 'fluor'), y: '9%' }, { src: F('flor', 'petroleo'), y: '20%', right: true }, { src: F('trama', 'negro'), y: '66%', right: true }],
+        row: [{ src: F('aspa-linea', 'petroleo') }, { src: F('triangulos-linea', 'petroleo') }],
+      },
+      solution: 'Diseñé una marca con actitud de camiseta de los 90: el nombre en una tipografía expandida e itálica, con un chevron que marca la velocidad, sobre un estallido de rayos flúor y petróleo. El sistema suma recursos geométricos, con relleno y a línea, y una serif itálica para las frases, y funciona igual estampado, bordado o en las redes.', // provisorio
       tags: ['Branding', 'Identidad visual', 'Diseño de logotipo', 'Sistema gráfico', 'Diseño para redes sociales', 'Indumentaria', 'Bordado'],
     },
     intro: { logo: img('logo-negro.png', 'Griffe', LR), image: img('post-remera.jpg', 'Logo sobre remera negra', '4/5'), tagline: 'Identidad textil' },
@@ -82,7 +75,7 @@ export const griffe = {
         img('logo-blanco.png', 'Sobre petróleo (blanco)', LR, { bg: P.petroleo }),
       ],
       symbol: img('logo-blanco.png', 'Logo', LR, { bg: P.petroleo }),
-      shapes: ['rayos', 'sello', 'ovalo', 'flechas', 'chevron'].map((s) => ({ src: F(s, 'negro'), alt: 'Recurso de marca', ratio: '1/1' })),
+      shapes: ['trama', 'flor', 'triangulos', 'aspa', 'petalos'].map((s) => ({ src: F(s, 'negro'), alt: 'Recurso de marca', ratio: '1/1' })),
     },
     // Experiencia: una escena con scroll (replica/js/griffe-scene.js) donde el logo se dibuja, se borda, se estampa y termina en
     // la etiqueta; después, un mural de cuadros vivos con las piezas que eligió Ramiro (28/12/2026).
@@ -96,9 +89,9 @@ export const griffe = {
     mural: [
       ['marca', 'paleta'],
       [vivas.temporada, vivas.historia, cuenta.comodo],
-      [{ frames: ['post-remera', 'post-bordado'].map((n) => img(`${n}.jpg`, 'Logo', '4/5')), alt: 'El logo estampado y bordado', ratio: '4/5', ms: 1800 }, cuenta.moverte],
+      [img('post-remera.jpg', 'Logo estampado en una remera', '4/5'), cuenta.moverte],
       [vivas.checklist, img('post-somos.jpg', 'Somos Griffe', '4/5'), { frames: telas, alt: 'Telas para cada deporte', ratio: '4/5', ms: 1600 }],
-      [N.boceto, cuenta.atleta, { flip: [hangtag.front, hangtag.back], fr: 0.8, bg: P.negro, strap: true }, N.running],
+      { big: { flip: [hangtag.front, hangtag.back], fr: 0.8, bg: P.negro, strap: true }, grid: [N.boceto, cuenta.atleta, N.running, img('post-bordado.jpg', 'Logo bordado', '4/5')] },
     ],
   },
 };

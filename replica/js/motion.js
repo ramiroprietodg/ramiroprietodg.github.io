@@ -6,7 +6,9 @@
 //  [data-draw]   trazos SVG que se dibujan · [data-marquee] cintas infinitas que aceleran con el scroll
 //  [data-svc]    camino de servicios que se dibuja con el scroll
 //  [data-rise="list"] lista: sus filas entran de a una · [data-par] parallax · [data-steps] línea de tiempo atada al scroll
-//  [data-stretch] hero: difuminado en la zona del mouse (el texto no se mueve) + grano (#grain en main.js)
+import { writeTitle } from './birome.js';
+import { markAbout } from './trazos-sobre.js';
+import { copy } from './copy.js';
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── Letras ──
@@ -101,12 +103,7 @@ export function reveal(root = document) {
   // Los trazos se marcan a través de su <svg> (CSS: .loop.is-in path).
   const els = [...root.querySelectorAll('[data-chars], [data-rise], [data-pop], svg.loop')];
   if (reduced()) els.forEach((e) => e.classList.add('is-in'));
-  else {
-    // El logo del hero espera su tipografía (1,2 s como mucho): si no, entra con otra letra y salta.
-    const wm = els.filter((e) => e.matches('[data-chars][data-stretch]'));
-    appear(els.filter((e) => !wm.includes(e)));
-    if (wm.length) Promise.race([document.fonts.load('800 1em Poppins'), new Promise((r) => setTimeout(r, 1200))]).catch(() => {}).then(() => appear(wm));
-  }
+  else appear(els);
   fill(root);
   marquees(root);
   strips(root);
@@ -114,7 +111,8 @@ export function reveal(root = document) {
   parallax(root);
   steps(root);
   footLoop(root);
-  stretch(root);
+  writeTitle(root);
+  markAbout(root, copy.profile.aboutMarks);
 }
 
 // ── Scroll compartido (un solo rAF) ──
@@ -127,8 +125,8 @@ const frame = () => {
 };
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
 addEventListener('resize', () => onScroll.forEach((fn) => fn()));
-const watch = (el, fn) => { fn.el = el; onScroll.add(fn); fn(); };
-const progress = (el, start = 0.9, end = 0.2) => {
+export const watch = (el, fn) => { fn.el = el; onScroll.add(fn); fn(); };
+export const progress = (el, start = 0.9, end = 0.2) => {
   const r = el.getBoundingClientRect(), vh = innerHeight;
   return Math.min(1, Math.max(0, (vh * start - r.top) / (vh * (start - end) + r.height * 0.5)));
 };
@@ -218,7 +216,7 @@ function strips(root) {
     let x = 0, v = -STRIP_V, last = 0, hover = false, focus = false, raf = 0, d = null, dragged = false;
     const put = () => { const half = track.scrollWidth / 2; x = ((x % half) - half) % half; track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`; };
     const loop = (now) => {
-      if (!track.isConnected) return near.disconnect();
+      if (!track.isConnected) return [near, load, show, view].forEach((o) => o.disconnect());
       raf = requestAnimationFrame(loop);
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (d?.on) return;
@@ -227,10 +225,19 @@ function strips(root) {
       if (Math.abs(v) < .3) return;
       x += v * dt; put();
     };
+    // Videos: se bajan un poco antes de entrar, corren mientras se ven y frenan al salir (o si la cinta no está en pantalla).
+    const vids = [...track.querySelectorAll('video')], seen = new Set(); let onScreen = false;
+    const run = (v) => { if (onScreen && seen.has(v)) { if (v.src && v.paused) v.play().catch(() => {}); } else v.pause(); };
+    vids.forEach((v) => v.addEventListener('canplay', () => run(v)));   // si entra antes de terminar de bajar, arranca apenas puede
+    const load = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting && !v.src) { v.muted = true; v.src = v.dataset.src; v.preload = 'auto'; } }), { root: box, rootMargin: '0px 60%' });
+    const show = new IntersectionObserver((es) => es.forEach((e) => { seen[e.isIntersecting ? 'add' : 'delete'](e.target); run(e.target); }), { root: box });
+    const view = new IntersectionObserver((es) => { onScreen = es.at(-1).isIntersecting; vids.forEach(run); });
+    if (vids.length) view.observe(box);
     // Corre solo cerca de la pantalla; al acercarse baja todas las imágenes, para que ninguna entre vacía.
     const near = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(raf);
       if (!e.isIntersecting) return;
+      vids.forEach((v) => { load.observe(v); show.observe(v); });
       track.querySelectorAll('img[loading]').forEach((i) => i.removeAttribute('loading'));
       last = performance.now(); raf = requestAnimationFrame(loop);
     }, { rootMargin: '80% 0px' });
@@ -289,83 +296,6 @@ function services(root) {
   });
 }
 
-// ── Difuminado bajo el cursor (hero, [data-stretch]) — el texto queda fijo; solo se desenfoca la zona del mouse.
-// Se activa solo con el mouse sobre la caja del texto; al salir, el desenfoque se va suave.
-// Mobile y tablet (sin mouse / sin hover): sin efecto.
-const SX = {
-  focusSpread: 0.7,  // alcance del desenfoque (en anchos de letra)
-  focusBlur: 0.03,   // desenfoque máximo, como parte del tamaño de letra
-  ease: 0.2,         // suavizado por cuadro
-};
-let stretchers = [], sxBound = false;
-function stretch(root) {
-  root.querySelectorAll('[data-stretch]:not([data-sdone])').forEach((el) => {
-    el.setAttribute('data-sdone', '');
-    if (!el.querySelector('.ch__i')) splitPlain(el);
-    document.fonts.ready.then(() => setupStretch(el));
-  });
-  if (sxBound) return;
-  sxBound = true;
-  addEventListener('resize', () => stretchers.forEach((s) => s.measure()));
-}
-// Parte en letras un texto común (la bajada); los espacios quedan como texto.
-function splitPlain(el) {
-  const walk = (box) => [...box.childNodes].forEach((n) => {
-    if (n.nodeType === 1) return walk(n);
-    if (n.nodeType !== 3) return;
-    const frag = document.createDocumentFragment();
-    n.textContent.split(/(\s+)/).forEach((part) => {
-      if (!part) return;
-      if (/^\s+$/.test(part)) { frag.append(' '); return; }
-      const wd = document.createElement('span');
-      wd.className = 'wd';
-      [...part].forEach((ch) => {
-        const o = document.createElement('span'); o.className = 'ch';
-        const i = document.createElement('span'); i.className = 'ch__i'; i.textContent = ch;
-        o.append(i); wd.append(o);
-      });
-      frag.append(wd);
-    });
-    n.replaceWith(frag);
-  });
-  walk(el);
-}
-function setupStretch(el) {
-  if (!el.isConnected) return;
-  if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1025px)').matches) return; // mobile/tablet: sin efecto
-  const L = [...el.querySelectorAll('.ch__i')].map((i) => ({ i, fs: 0, b: 0 }));
-  const n = L.length;
-  if (!n) return;
-  let total = 0;
-  const measure = () => {
-    const er = el.getBoundingClientRect();
-    L.forEach((l) => { l.fs = parseFloat(getComputedStyle(l.i).fontSize); const r = l.i.getBoundingClientRect(); l.c = r.left - er.left + r.width / 2; l.nat = r.width; });
-    total = L.reduce((t, l) => t + l.nat, 0);
-  };
-  measure();
-  let running = false, px = null;
-  const tick = () => {
-    if (!el.isConnected) { stretchers = stretchers.filter((s) => s.el !== el); return; }
-    const u = total / n;
-    let moving = false;
-    L.forEach((l) => {
-      const tb = px === null ? 0 : Math.exp(-(((px - l.c) / u) ** 2) / (2 * SX.focusSpread ** 2)) * SX.focusBlur * l.fs;
-      l.b += (tb - l.b) * SX.ease;
-      if (Math.abs(tb - l.b) > 0.03) moving = true; else l.b = tb;
-      l.i.style.filter = l.b > 0.05 ? `blur(${l.b.toFixed(2)}px)` : '';
-    });
-    if (moving) requestAnimationFrame(tick); else running = false;
-  };
-  const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
-  // Solo dentro de la caja del texto (coordenadas relativas a su borde izquierdo).
-  const rel = (e) => e.clientX - el.getBoundingClientRect().left;
-  el.addEventListener('pointerenter', (e) => { px = rel(e); kick(); });
-  el.addEventListener('pointermove', (e) => { px = rel(e); kick(); });
-  el.addEventListener('pointerleave', () => { px = null; kick(); });
-  // Las máscaras de entrada recortarían el desenfoque: se liberan cuando terminó la animación de las letras.
-  setTimeout(() => el.classList.add('is-live'), reduced() ? 0 : 1600);
-  stretchers.push({ el, kick, measure: () => { if (!running) measure(); } });
-}
 // ── Entrada de página (la usa el router después de cada cambio) ──
 export function enter(main) {
   main.classList.remove('is-leaving');

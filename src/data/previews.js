@@ -19,11 +19,11 @@ export const previews = {
     { src: 'Pasitos/web/posteos/bingo-de-mitad-de-ano.jpg' },
   ],
   alcaraz: [
-    { art: 'El plato saludable' },
+    { art: 'Comer bien es simple' },
     { src: 'Alcaraz%20Nutricionista/web/post-hola.jpg' },
     { svg: ficha },
-    { art: 'Mitos · portada' },
-    { art: 'Receta · bowl de avena' },
+    { art: 'Mito · el pan engorda' },
+    { art: 'Receta · milanesas de berenjena' },
   ],
   plinth: [
     { art: 'Kit · portada' },

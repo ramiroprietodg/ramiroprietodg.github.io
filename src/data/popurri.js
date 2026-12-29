@@ -25,7 +25,7 @@ export const popurri = {
   services: ['Pósters', 'Motion', 'Edición de video', 'Redes'],
   hero: vid('intro-clip.mp4', 'Intro animada Press Play', '16/9'),
   skills: ['Pósters', 'Motion', 'Edición de video', 'Packaging', 'Stop motion', 'Collage', '3D', 'Campañas', 'Redes', 'Lyric videos'],
-  cta: { title: ['¿Tenés una', 'idea *rara*?'], text: 'Si no entra en ninguna categoría, mejor. Escribime y lo armamos.' },
+  cta: { title: ['¿Tenés una', 'idea *copada*?'], text: 'Si no entra en ninguna categoría, mejor. Escribime y lo armamos.' },
   sections: [
     {
       id: 'zaingo', title: 'Zaingó', kicker: 'Campaña · app de turismo en Misiones',
@@ -38,8 +38,8 @@ export const popurri = {
       ],
     },
     {
-      id: 'lana', title: 'Lana Del Rey', kicker: 'Edición especial en vinilo · Chemtrails over the Country Club', year: '2021', cls: 'is-box',
-      text: 'Box de edición especial con dirección de arte y fotos propias. Abrilo y revisá cada pieza.',
+      id: 'lana', title: 'Diseño de vinilo', kicker: 'Edición especial en vinilo · Chemtrails over the Country Club', year: '2021', cls: 'is-box',
+      text: 'Box de edición especial de Lana Del Rey, con dirección de arte y fotos propias. Abrilo y revisá cada pieza.',
       // items: solo para la previsualización de la tarjeta. Los mockups vinilo-1…8 siguen en la carpeta, sin usar.
       blocks: [{ t: 'unboxing', items: [img('vinilo-1', 'Box completo', '2/1')] }],
     },

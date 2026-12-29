@@ -9,6 +9,8 @@ import { esc, list, bigTitle } from './ui.js';
 import { reduced, appear } from './motion.js';
 import { cine, mountCine } from './showcase-cine.js';
 import { griffeScene, mountGriffe } from './griffe-scene.js';
+import { bloque, iconos, mountIconos } from './plinth-formas.js';
+import { gafete, mountGafete } from './gafete.js';
 
 const hover = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 const slice = (s) => s.replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"');
@@ -33,10 +35,14 @@ const tile = (m, { c = 4, r = 4, mob = 2, cls = '', fit = 'cover', zoom = true }
 //  screens/over: foto con pantallas animadas montadas en perspectiva (quad = 4 esquinas en % de la foto) o piezas encima
 //  reel: pieza 9:16 animada con la interfaz de un reel
 // Tarjeta que se da vuelta al tocarla (turn: [frente, dorso]): se ve un solo lado, centrada sobre el fondo de la card.
-const turnCard = (m) => `<div class="cs-t tc" style="--c:${m.c || 12};--rw:${m.r || 6};--m:${m.cm || 2}${m.bg ? `;background:${esc(m.bg)}` : ''}" data-rise="mask">
+const turnCard = (m) => `<div class="cs-t tc"${m.hover ? ' data-hov' : ''} style="--c:${m.c || 12};--rw:${m.r || 6};--m:${m.cm || 2}${m.bg ? `;background:${esc(m.bg)}` : ''}" data-rise="mask">
     <button type="button" class="tc__card" style="--ar:${esc(m.turn[0].ratio || '16/9')}" aria-label="Dar vuelta: ${esc(m.alt || 'tarjeta')}" aria-pressed="false"><span class="tc__f">${M(m.turn[0], 'cover')}</span><span class="tc__f tc__f--b">${M(m.turn[1], 'cover')}</span></button>
-    <p class="cs-board__hint">Tocala para darla vuelta</p></div>`;
+    <p class="cs-board__hint">${m.hover && hover() ? 'Pasá el mouse o tocala' : 'Tocala'} para darla vuelta</p></div>`;
+// Mosaico de recursos de la marca ({ mosaic: [[fondo, recurso, recurso chico encima]…] }), todo quieto
+const mosaicCard = (m) => `<div class="cs-t mz${m.full ? ' mz--full' : ''}" style="--c:${m.c || 12};--rw:${m.r || 6};--m:2" data-rise="mask" role="img" aria-label="${esc(m.alt || '')}">${list(m.mosaic, ([bg, a, b]) => `<i style="background:${esc(bg)}"><img src="${esc(a)}" alt="" draggable="false">${b ? `<img class="is-in" src="${esc(b)}" alt="" draggable="false">` : ''}</i>`)}</div>`;
 const blockItem = (m) => {
+  if (m.mosaic) return mosaicCard(m);
+  if (m.turn) return turnCard(m);
   const st = `--c:${m.c || 6};--rw:${m.r || 5};--m:${m.cm || 2};--ar:${esc(m.ratio || '4/3')}${m.bg ? `;background:${esc(m.bg)}` : ''}`;
   if (m.variants) return `<div class="cs-t cs-logos xv" style="${st}" data-rise="mask" data-logos data-tilt>
     <div class="cs-logos__stage">${list(m.variants, (v, i) => `<div class="cs-logos__v ${i ? '' : 'is-on'}"${v.bg ? ` style="background:${esc(v.bg)}"` : ''}><div class="xv__in">${M(v, 'meet')}</div></div>`)}</div>
@@ -44,25 +50,29 @@ const blockItem = (m) => {
     ${m.hint ? `<p class="cs-board__hint xv__hint">${esc(m.hint)}</p>` : ''}</div>`;
   // Cuadro que alterna piezas a corte, como un GIF (frames: [piezas], ms)
   if (m.frames) return `<div class="cs-t fr" style="${st}" data-rise="mask" data-frames="${m.ms || 900}" role="img" aria-label="${esc(m.alt || '')}">${list(m.frames, (f, i) => `<div class="fr__f${i ? '' : ' is-on'}">${M(f).replace('loading="lazy"', '')}</div>`)}</div>`;
+  if (m.gafete) return `<div class="cs-t gf" style="${st}" data-rise="mask" data-gf>${gafete(m.gafete.map((x) => M(x, 'meet')), m)}</div>`;
   if (m.flip) return `<div class="cs-t xb" style="${st}" data-rise="mask">
     <div class="xb__swing"><i class="xb__strap" aria-hidden="true"${m.strap ? ` style="${esc(m.strap)}"` : ''}></i>
       <button type="button" class="xb__card" aria-label="Dar vuelta: ${esc(m.alt || '')}"><span class="xb__f">${M(m.flip[0], 'meet')}</span><span class="xb__f xb__f--b">${M(m.flip[1], 'meet')}</span></button></div>
     <p class="cs-board__hint">${hover() ? 'Pasá el mouse o tocala' : 'Tocala'} para darla vuelta</p></div>`;
+  // Dos fotos en un cuadro (swap: [a, b]): cambia al pasar el mouse, o al tocarla en celular
+  if (m.swap) return `<figure class="cs-t sw" style="${st}" data-rise="mask" data-swap>${list(m.swap, (f) => M(f))}${m.alt ? `<figcaption class="cs-cap">${esc(m.alt)}</figcaption>` : ''}</figure>`;
   if (m.screens || m.over) return `<figure class="cs-t xo" style="${st}" data-rise="mask" data-xo="${esc(m.ratio)}" data-pos="${parseFloat(m.pos ?? 50) / 100}">
     <img class="media" src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async" draggable="false" style="object-position:${parseFloat(m.pos ?? 50)}% 50%">
-    <div class="xo__l">${list(m.screens || [], (s) => `<div class="xo__s${s.led ? ' is-led' : ''}" data-quad="${s.quad.join(',')}" style="width:${s.w}px;height:${s.h}px">${s.svg}</div>`)}${list(m.over || [], (o) => `<div class="xo__o${o.sway ? ' is-sway' : ''}" style="left:${o.x}%;top:${o.y}%;width:${o.w}%;--d:${o.d || 0}s">${o.svg}</div>`)}</div>
+    <div class="xo__l">${list(m.screens || [], (s) => `<div class="xo__s${s.led ? ' is-led' : ''}${s.luz ? ' is-luz' : ''}${s.tela ? ' is-tela' : ''}${s.marco ? ' is-marco' : ''}" data-quad="${s.quad.join(',')}" style="width:${s.w}px;height:${s.h}px">${s.svg}</div>`)}${list(m.over || [], (o) => `<div class="xo__o${o.sway ? ' is-sway' : ''}" style="left:${o.x}%;top:${o.y}%;width:${o.w}%;--d:${o.d || 0}s">${o.svg}</div>`)}</div>
     ${m.alt ? `<figcaption class="cs-cap">${esc(m.alt)}</figcaption>` : ''}</figure>`;
-  if (m.reel) return `<figure class="cs-t xr" style="${st}" data-rise="mask">
-    <div class="cs-m">${M(m)}</div>
-    <span class="xr__k" aria-hidden="true">${svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>')} Reels</span>
-    <span class="xr__ui" aria-hidden="true">${I.heart}${I.comment}${I.send}</span>
-    <figcaption class="xr__cap"><b>plinthfilmfest</b> ${esc(m.alt || '')}</figcaption></figure>`;
+  if (m.reel) return `<figure class="cs-t xr" style="${st}" data-rise="mask">${reelIn(m)}</figure>`;
   return tile(m, { c: m.c || 6, r: m.r || 5, mob: m.cm || 2, fit: m.fit || 'cover' });
 };
+const reelIn = (m) => `<div class="cs-m">${M(m)}</div>
+    <span class="xr__k" aria-hidden="true">${svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>')} Reels</span>
+    <span class="xr__ui" aria-hidden="true">${I.heart}${I.comment}${I.send}</span>
+    <figcaption class="xr__cap"><b>${esc(m.user || 'plinthfilmfest')}</b> ${esc(m.alt || '')}</figcaption>`;
 
 // Cuerpo de un bloque propio: pared de afiches (wall), pegatina callejera (paste) y grilla (items).
 const blockBody = (b) => `${b.wall?.length ? `<div class="wall wall--fit" style="grid-template-columns:${b.wall.map((m) => `minmax(0, ${m.fr || 1}fr)`).join(' ')}${b.bg ? `;background-color:${esc(b.bg)}` : ''}">${list(b.wall, (m, i) => `<figure class="wall__p" style="--i:${i};aspect-ratio:${esc(m.ratio || '3/4')}" ${zoomAttrs(m)} data-rise><div class="cs-m">${M(m)}</div><i class="wall__tape" aria-hidden="true"></i></figure>`)}</div>` : ''}
   ${b.paste?.length ? `<div class="paste" data-zoom-group>${list(b.paste, (m, i) => `<figure class="paste__p${m.tall ? ' is-tall' : ''}${m.peel ? ' is-peel' : ''}" style="--i:${i};--r0:${[-1.2, 0.8, -0.4, 1.4, -1.8, 0.6, -0.9, 1.1][i % 8]}deg" ${m.dup ? '' : zoomAttrs(m)}${m.pan ? ' data-pan' : ''} data-rise><div class="cs-m">${M(m)}</div></figure>`)}</div>` : ''}
+  ${b.muro ? `<div class="muro" style="--cielo:url('${esc(b.muro.cielo)}');--pasto:url('${esc(b.muro.pasto)}')" data-zoom-group data-rise="mask"><div class="muro__w">${list(b.muro.afiches, (m, i) => `<figure class="muro__p" style="--r0:${[-0.5, 0.35, -0.25, 0.5][i % 4]}deg;--ar:${esc(m.ratio)};--fr:${m.ratio.split('/').reduce((a, c) => a / c)}" ${zoomAttrs(m)}><div class="cs-m">${M(m)}</div></figure>`)}</div></div>` : ''}
   ${b.items?.length ? `<div class="cs-grid">${list(b.items, blockItem)}</div>` : ''}`;
 
 const head = (n, title, text) => `
@@ -183,10 +193,13 @@ export function showcase(p, more) {
     // Formas en los bordes del panel (en lugar de los trazos, p. ej. Plinth): entran con rebote y al scrollear se abren.
     const edges = (H.edges || []).map((s, i) => `<img class="cs-hero__e${s.mobile ? ' is-m' : ''}" src="${esc(s.src)}" alt="" draggable="false" style="--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.rot}deg;--xm:${s.xm || s.x};--ym:${s.ym || s.y};--wm:${s.wm || s.w};--i:${i}">`).join('');
     const panel = H.paper ? `<div class="cs-hero__panel" style="--paper:url('${esc(H.paper)}')">${LITE() ? '' : crayon}${wide}${tall}${LITE() ? '<i class="cs-hero__grain"></i>' : ''}</div>`
-      : `<div class="cs-hero__panel is-flat" style="--hb:${esc(H.bg || 'var(--ink)')}"><div class="cs-hero__edges">${edges}</div></div>`;
+      : `<div class="cs-hero__panel is-flat" style="--hb:${esc(H.bg || 'var(--ink)')}">${H.blocks ? `<div class="cs-hero__blocks">${H.blocks.map((g, k) => `<div>${g.map((n, i) => bloque(n, 'cs-hero__b', `--i:${k * 3 + i}`)).join('')}</div>`).join('')}</div>` : `<div class="cs-hero__edges">${edges}</div>`}</div>`;
     const L = { sector: 'Rubro', duration: 'Duración', solution: 'Solución', ...H.labels };
     const lw = [H.logoWidth && `--lw:${H.logoWidth}`, H.logoWidthMobile && `--lwm:${H.logoWidthMobile}`].filter(Boolean).join(';');
     const f = (H.shapes || []).map((s, i) => `<img class="cs-hero__f${s.right ? ' is-r' : ''}${s.mobile ? ' is-m' : ''}" src="${esc(s.src)}" alt="" draggable="false" style="--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.rot}deg;--s:${s.speed};--i:${i}">`).join('');
+    // Recursos en los blancos de la ficha (H.icons): uno por margen (side) y una fila debajo del año (row). Flotan suave.
+    const ico = (s, i, c = '') => `<i class="fi${c}" style="--i:${i}${s.y ? `;--y:${s.y}` : ''}"><img src="${esc(s.src)}" alt="" draggable="false"></i>`;
+    const side = H.icons?.side || [], row = H.icons?.row || [];
     return `
 <section class="cs-hero is-wait${H.entrance === 'soft' ? ' is-soft' : ''}${H.light ? ' is-light' : ''}" data-hero>
   <div class="cs-hero__stage">
@@ -196,7 +209,7 @@ export function showcase(p, more) {
     </div>
   </div>
   <div class="cs-hero__body">
-    <div class="cs-hero__deco" aria-hidden="true" data-hin>${f}</div>
+    <div class="cs-hero__deco" aria-hidden="true" data-hin>${f}${side.map((s, i) => ico(s, i, s.right ? ' is-r' : '')).join('')}</div>
     <div class="cs-hero__info">
       <div class="cs-hero__row" data-hin>
         <div><p class="cs-hero__k">${esc(L.sector)}</p><p class="cs-hero__sector">${esc(H.sector)}</p></div>
@@ -207,6 +220,7 @@ export function showcase(p, more) {
         <div><p class="cs-hero__k">${esc(L.solution)}</p><p class="cs-hero__v">${esc(H.solution)}</p></div>
       </div>
       <ul class="cs-hero__tags" role="list" data-hin>${list(H.tags || [], (t, i) => `<li style="--i:${i}">${esc(t)}</li>`)}</ul>
+      ${row.length || H.shapesRow ? `<div class="cs-hero__icons" aria-hidden="true" data-hin>${row.map((s, i) => ico(s, i)).join('')}${[...side, ...(H.shapesRow ? H.shapes : [])].map((s, i) => ico(s, row.length + i, ' is-mob')).join('')}</div>` : ''}
     </div>
   </div>
 </section>`;
@@ -271,7 +285,8 @@ export function showcase(p, more) {
       </div>` : '';
   const idPal = pal.length ? `<div class="cs-t cs-pal" style="--c:4;--rw:6;--m:2" data-rise="mask" role="group" aria-label="Paleta: tocá un color para copiarlo">${list(pal, (c, i) =>
         `<button type="button" class="cs-pal__c ${i ? '' : 'is-on'}" style="--col:${esc(c.value)};--on:${dark(c.value) ? '#fff' : 'var(--ink)'}" data-hex="${esc(c.value)}" aria-label="Copiar ${esc(c.name)} ${esc(c.value)} "><span>${esc(c.name)}</span><b>${esc(c.value)}</b></button>`)}</div>` : '';
-  const idType = (p.typography || []).length ? `<div class="cs-t cs-type" style="--c:8;--rw:6;--m:2;--ar:4/3" data-rise="mask">
+  // Con muestras (typography[].sample) cada tipografía se ve en uso; si no, un "Aa" grande.
+  const idType = p.typography?.[0]?.sample ? `<div class="cs-t ts" style="--c:8;--rw:6;--m:2" data-rise="mask">${list(p.typography, (t) => `<div class="ts__r is-${esc(t.size)}"><p class="ts__k"><b>${esc(t.family)}</b><span>${esc(t.role)}</span></p><p class="ts__s" style="${esc(t.css)}">${esc(t.sample)}</p></div>`)}</div>` : (p.typography || []).length ? `<div class="cs-t cs-type" style="--c:8;--rw:6;--m:2;--ar:4/3" data-rise="mask">
         <div class="cs-type__l">
           <p class="cs-type__k">${list(p.typography, (t) => `<span><b>${esc(t.family)}</b> · ${esc(t.role)}</span>`)}</p>
           ${B.type ? `<img class="cs-type__img" src="${esc(B.type.src)}" alt="${esc(B.type.alt)}" draggable="false">` : '<p class="cs-type__big" aria-hidden="true">Aa</p>'}
@@ -282,16 +297,16 @@ export function showcase(p, more) {
   // proporción, así toda la fila queda a la misma altura sin recortar. Fila = lista de piezas o { strip: [piezas] } (pegadas).
   // Pieza: 'marca' | 'logos' | 'paleta' | 'tipografia' | imagen o arte | { flip: [frente, dorso] }.
   // Cuadro de la marca (showcase.marca): se pinta con el color abierto en la paleta de al lado (mountMarca)
-  const idMarca = S.marca ? `<button type="button" class="cs-t mk" data-rise="mask" data-mk="${esc(JSON.stringify(S.marca.combos))}" aria-label="Logo ${esc(p.title)}: cambiar de color">
-        <span class="mk__rays"><svg viewBox="-100 -100 200 200" preserveAspectRatio="none" aria-hidden="true"><polygon points="${Array.from({ length: 36 }, (_, i) => { const a = (i * Math.PI) / 18, r = i % 2 ? 60 : 190; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(' ')}"/></svg></span>
-        <span class="mk__logo" style="--logo:url(${esc(S.marca.logo)})"></span></button>` : '';
+  const idMarca = S.marca?.logos ? `<button type="button" class="cs-t mk mk--img" style="--c:8;--rw:6;--m:2;--ar:4/3" data-rise="mask" data-ms="${S.marca.ms || 3000}" data-hov data-mk="${esc(JSON.stringify(S.marca.logos.map((l) => [l[1]])))}" aria-label="Logo ${esc(p.title)}: cambiar de color">${S.marca.logos.map(([src, bg, solo]) => `<i${solo ? ' class="is-solo"' : ''} style="background:${esc(bg)}"><img src="${esc(src)}" alt="" draggable="false"></i>`).join('')}</button>` : S.marca ? `<button type="button" class="cs-t mk" data-rise="mask" data-mk="${esc(JSON.stringify(S.marca.combos))}" aria-label="Logo ${esc(p.title)}: cambiar de color">
+        ${S.marca.shape ? `<span class="mk__shape" style="--shape:url(${esc(S.marca.shape)})"></span>` : `<span class="mk__rays"><svg viewBox="-100 -100 200 200" preserveAspectRatio="none" aria-hidden="true"><polygon points="${Array.from({ length: 36 }, (_, i) => { const a = (i * Math.PI) / 18, r = i % 2 ? 60 : 190; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(' ')}"/></svg></span>`}
+        <span class="mk__logo" style="--logo:url(${esc(S.marca.logo)})${S.marca.ratio ? `;aspect-ratio:${esc(S.marca.ratio)}` : ''}"></span></button>` : '';
   const murFr = { marca: 1.9, logos: 2.1, paleta: 0.75, tipografia: 1.9 };
   const murItem = (m) => {
     const fr = murFr[m] || m.fr || m.ratio.split('/').reduce((a, b) => a / b);
     return `<div class="mur__i${m === 'tipografia' ? ' mur__i--tipo' : ''}" style="--fr:${fr}">${m === 'marca' ? idMarca : m === 'logos' ? idLogos : m === 'paleta' ? idPal : m === 'tipografia' ? idType : blockItem(m)}</div>`;
   };
   const muralHtml = S.mural ? `<section class="mur cs-id" aria-label="Piezas" data-zoom-group>
-    ${list(S.mural, (row) => { const it = row.strip || row; return `<div class="mur__r is-${it.length}${row.strip ? ' is-strip' : ''}">${list(it, murItem)}</div>`; })}
+    ${list(S.mural, (row) => { if (row.big) return `<div class="mur__r is-big">${list([row.big, ...row.grid], murItem)}</div>`; const it = row.strip || row; return `<div class="mur__r is-${it.length}${row.strip ? ' is-strip' : ''}">${list(it, murItem)}</div>`; })}
   </section>` : '';
   if (S.layout === 'cine') return cine(p, more, { M, zoomAttrs, blockItem, blockBody, head, hover, dark, carsHtml, storiesHtml });
   return `
@@ -312,19 +327,20 @@ ${S.scene ? griffeScene(S.scene, M) : ''}
   <section class="cs-sec" aria-label="Identidad">
     ${head(num(), 'Identidad', d[1] || p.concept)}
     ${B.board ? identityBoard(p, B) : `<div class="cs-grid cs-id">
-      ${idLogos}
+      ${S.marca ? idMarca : idLogos}
       ${idPal}
       ${B.symbol ? `<div class="cs-t cs-iso" style="--c:4;--rw:6;--m:2;--ar:16/10" data-rise="mask" data-iso>
-        <button type="button" class="cs-iso__b" aria-label="${esc(B.symbol.alt || 'Isotipo')} de ${esc(p.title)} (tocalo)"><span class="cs-iso__m" style="--mask:url('${esc(B.symbol.src)}')"></span></button>
+        <button type="button" class="cs-iso__b" aria-label="${esc(B.symbol.alt || 'Isotipo')} de ${esc(p.title)} (tocalo)"><span class="cs-iso__m" style="--mask:url('${esc(B.symbol.src)}')${B.symbol.mask ? `;aspect-ratio:${esc(B.symbol.mask)}` : ''}"></span></button>
         <p class="cs-board__hint">${hover() ? 'Seguí con el mouse · tocalo' : 'Tocalo'}</p></div>` : ''}
       ${idType}
+      ${B.side ? blockItem(B.side) : ''}
       ${'' /* bandejas de formas (cambiar color) y patrón (pasá el mouse): quitadas a pedido */}
-      ${list(B.extra || [], (m) => m.turn ? turnCard(m) : tile(m, { c: m.c || 12, r: m.r || 4, mob: m.cm || 2, fit: m.fit || 'cover' }))}
-    </div>`}
+      ${list(B.extra || [], (m) => m.mosaic ? mosaicCard(m) : m.turn ? turnCard(m) : tile(m, { c: m.c || 12, r: m.r || 4, mob: m.cm || 2, fit: m.fit || 'cover' }))}
+    </div>${B.iconos ? iconos(B.iconos) : ''}`}
   </section>
 
   ${S.posts?.length ? `<section class="cs-sec cs-sec--feed" aria-label="Posteos">
-    ${head(num(), 'Posteos', S.texts?.posts || 'Un año de feed: piezas educativas, juegos para interactuar y frases para acompañar.')}
+    ${head(num(), S.redes ? 'Redes sociales' : 'Posteos', S.texts?.posts || 'Un año de feed: piezas educativas, juegos para interactuar y frases para acompañar.')}
   </section>
   <section class="hs" data-hs aria-label="Feed de posteos (desplazamiento horizontal)">
     <div class="hs__pin"><div class="hs__track">
@@ -333,12 +349,19 @@ ${S.scene ? griffeScene(S.scene, M) : ''}
     </div><div class="hs__bar" aria-hidden="true"><i></i></div></div>
   </section>` : ''}
 
-  ${S.carousels?.length ? `<section class="cs-sec" aria-label="Carruseles">
+  ${S.redes ? `<section class="cs-sec redes" aria-label="Carruseles, historias y reels"><div class="redes__w">
+    <div class="redes__c"><p class="redes__k" data-rise>Carruseles</p>${carsHtml}</div>
+    <div class="redes__c"><p class="redes__k" data-rise>Historias</p>${storiesHtml}</div>
+    <div class="redes__c" data-rs><p class="redes__k" data-rise>Reels</p><div class="rs" data-rise>${list(S.redes.reels, (m, i) => `<figure class="xr rs__v${i ? '' : ' is-on'}">${reelIn(m)}</figure>`)}</div>
+      <ul class="rs__th" role="list" data-rise>${list(S.redes.reels, (m, i) => `<li><button type="button" class="${i ? '' : 'is-on'}" aria-label="Ver reel: ${esc(m.alt)}">${M(m)}</button></li>`)}</ul></div>
+  </div></section>` : ''}
+
+  ${S.carousels?.length && !S.redes ? `<section class="cs-sec" aria-label="Carruseles">
     ${head(num(), solo ? 'Carrusel' : 'Carruseles', S.texts?.carousels || 'Deslizá como en Instagram o elegí otro carrusel de la lista.')}
     ${carsHtml}
   </section>` : ''}
 
-  ${S.stories?.length ? `<section class="cs-sec" aria-label="Historias">
+  ${S.stories?.length && !S.redes ? `<section class="cs-sec" aria-label="Historias">
     ${head(num(), 'Historias', 'Tocá los costados para avanzar o retroceder. Mantené apretado para pausar.')}
     ${storiesHtml}
     ${S.team?.length ? `<div class="cs-team">
@@ -414,6 +437,8 @@ export function mountShowcase(root) {
   root.querySelectorAll('[data-xo]').forEach(overlay);
   root.querySelectorAll('[data-tilt]').forEach(tilt);
   root.querySelectorAll('.tc__card').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.classList.toggle('is-flipped')))));
+  // data-hov: además gira al pasar el mouse (el área es la card entera, así no parpadea mientras gira)
+  root.querySelectorAll('.tc[data-hov]').forEach((c) => { const b = c.querySelector('.tc__card'), set = (on) => (e) => { if (e.pointerType === 'mouse') { b.classList.toggle('is-flipped', on); b.setAttribute('aria-pressed', String(on)); } }; c.addEventListener('pointerenter', set(true)); c.addEventListener('pointerleave', set(false)); });
   root.querySelectorAll('.xb__card').forEach((b) => b.addEventListener('click', () => b.classList.toggle('is-flipped')));
   // Paleta: copia el hex y pinta el patrón con ese color.
   const pat = root.querySelector('[data-pat]'), pals = root.querySelectorAll('.cs-pal__c, .idn__p');
@@ -432,6 +457,15 @@ export function mountShowcase(root) {
   if (pat) pattern(pat);
   root.querySelectorAll('[data-hs]').forEach(hscroll);
   root.querySelectorAll('[data-gs]').forEach(mountGriffe);
+  // Piezas con movimiento del mural: se frenan fuera de pantalla
+  root.querySelectorAll('.mur .media--svg, .mur .mz').forEach((el) => seen(el, (on) => el.classList.toggle('is-quieto', !on), 0));
+  // Las animaciones que no están a la vista se pausan (si no, corren todas a la vez y la página se pone pesada)
+  const fuera = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-fuera', !e.isIntersecting)), { rootMargin: '120px' });
+  root.querySelectorAll('.cs-hero, .xo, .redes').forEach((e) => fuera.observe(e));
+  root.querySelectorAll('[data-gf]').forEach((b) => mountGafete(b, seen));
+  root.querySelectorAll('[data-fz]').forEach((b) => mountIconos(b, seen));
+  root.querySelectorAll('[data-swap]').forEach((b) => b.addEventListener('click', () => b.classList.toggle('is-on')));
+  root.querySelectorAll('[data-rs]').forEach((b) => { const v = [...b.querySelectorAll('.rs__v')], t = [...b.querySelectorAll('.rs__th button')]; t.forEach((x, k) => x.addEventListener('click', () => { v.forEach((o, n) => o.classList.toggle('is-on', n === k)); t.forEach((o, n) => o.classList.toggle('is-on', n === k)); })); });
   root.querySelectorAll('[data-frames]').forEach((b) => { let id = 0, i = 0; seen(b, (on) => { clearInterval(id); if (on) id = setInterval(() => { if (!b.isConnected) return clearInterval(id); b.children[i].classList.remove('is-on'); i = (i + 1) % b.children.length; b.children[i].classList.add('is-on'); }, +b.dataset.frames); }); });
   root.querySelectorAll('[data-mk]').forEach((b) => mountMarca(b, [...root.querySelectorAll('.cs-pal__c')]));
   root.querySelectorAll('[data-car]').forEach(carousel);
@@ -494,7 +528,7 @@ function grain() {
 // la animación terminaba antes de que llegaran las imágenes y no se veía.
 function ready(h) {
   const g = h.querySelector('.cs-hero__grain'); if (g) g.style.backgroundImage = `url(${grain()})`;
-  const srcs = [...h.querySelectorAll('.cs-hero__logo img, .cs-hero__e')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.src);
+  const srcs = [...h.querySelectorAll('.cs-hero__logo img, .cs-hero__e, .cs-hero__b img')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.src);
   const paper = h.querySelector('.cs-hero__panel').style.getPropertyValue('--paper').match(/url\(['"]?(.*?)['"]?\)/)?.[1];
   if (paper) srcs.push(paper);
   const load = (s) => { const i = new Image(); i.src = s; return i.decode().catch(() => {}); };
@@ -1148,28 +1182,24 @@ function stickers(box) {
   clear.addEventListener('click', () => { book.querySelectorAll('.nb__s').forEach((s) => { home(+s.dataset.i); s.remove(); }); update(); });
 }
 
-// Marca + paleta: la paleta se va abriendo sola y la marca estalla en ese color. Pasar por un color (o tocarlo) lo deja fijo;
-// tocar la marca la hace estallar en el siguiente. Con el mouse, los rayos y el logo se corren en sentidos opuestos.
+// Marca + paleta: la paleta se va abriendo sola y la marca se pinta de ese color. Cambia sola cada 3 s (o marca.ms) o con un clic
+// (en un color o en la marca), nunca al pasar el mouse. Nada se mueve (pedido de Ramiro): solo cambia el color.
 function mountMarca(box, pals) {
-  const C = JSON.parse(box.dataset.mk), rays = box.querySelector('.mk__rays'), logo = box.querySelector('.mk__logo'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let i = 0, id = 0, vis = false, hold = false;
+  const C = JSON.parse(box.dataset.mk), imgs = [...box.querySelectorAll(':scope > i')], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, id = 0, vis = false;
   const set = (n) => {
     i = n % C.length; const [bg, ray, ink] = C[i];
     box.style.setProperty('--mb', bg); box.style.setProperty('--mr', ray); box.style.setProperty('--ml', ink);
-    pals.forEach((o, k) => o.classList.toggle('is-open', k === i));
-    if (calm) return;
-    rays.animate([{ scale: 0.1, rotate: '-14deg' }, { scale: 1.12, rotate: '2deg', offset: 0.6 }, { scale: 1, rotate: '0deg' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    logo.animate([{ scale: 0.72, rotate: '-5deg' }, { scale: 1.1, rotate: '2deg', offset: 0.55 }, { scale: 1, rotate: '0deg' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    pals.forEach((o, k) => o.classList.toggle('is-open', k === i)); imgs.forEach((o, k) => o.classList.toggle('is-on', k === i));
   };
-  const play = () => { clearInterval(id); if (vis && !hold && !calm) id = setInterval(() => (box.isConnected ? set(i + 1) : clearInterval(id)), 2200); };
-  set(1);
+  const play = () => { clearInterval(id); if (vis && !calm) id = setInterval(() => (box.isConnected ? set(i + 1) : clearInterval(id)), +box.dataset.ms || 3000); };
+  set(imgs.length ? 0 : 1);
   seen(box, (on) => { vis = on; play(); });
   box.addEventListener('click', () => { set(i + 1); play(); });
-  box.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; rays.style.translate = `${x * 12}% ${y * 12}%`; logo.style.translate = `${x * -5}% ${y * -9}%`; });
-  box.addEventListener('pointerleave', () => { rays.style.translate = logo.style.translate = ''; });
-  pals.forEach((b, k) => {
-    const go = () => { hold = true; if (k !== i) set(k); play(); };
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') go(); }); b.addEventListener('focus', go); b.addEventListener('click', go);
-    const off = () => { hold = false; play(); }; b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
+  pals.forEach((b, k) => b.addEventListener('click', () => { if (k !== i) set(k); play(); }));
+  // data-hov (Plinth): también cambia al pasar el mouse por la paleta, y espera ahí hasta que sale
+  if ('hov' in box.dataset) pals.forEach((b, k) => {
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearInterval(id); if (k !== i) set(k); } });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') play(); });
   });
 }
