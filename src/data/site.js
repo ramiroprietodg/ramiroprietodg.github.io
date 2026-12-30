@@ -23,12 +23,8 @@ export const site = {
     location: 'Buenos Aires, Argentina',
   },
 
-  // Redes: completar label + url. Sin url se muestran como pendientes.
-  socials: [
-    { label: 'Red social 1', url: null },
-    { label: 'Red social 2', url: null },
-    { label: 'Red social 3', url: null },
-  ],
+  // Redes: label + url. Salen en el footer, en Contactame y en la ficha "Sobre mí".
+  socials: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/ramiro-prieto-dg/' }],
 
   cvUrl: '/assets/cv/ramiro-prieto-cv.pdf',
 

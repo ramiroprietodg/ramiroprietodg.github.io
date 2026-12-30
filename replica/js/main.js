@@ -83,7 +83,7 @@ $('#contact').innerHTML = `
       <a href="${r.key === 'email' ? 'mailto:' + esc(site.contact.email) : 'tel:' + esc(site.contact.phone.replace(/[^\d+]/g, ''))}">${esc(site.contact[r.key])}</a>${r.key === 'email' ? copyBtn(site.contact.email) : ''}</dd></div>`)}
       ${site.cvUrl ? `<div>${btn(C.cv, site.cvUrl, { cls: 'btn--dark', attrs: 'download' })}</div>` : ''}</dl>
   </div>
-  <div class="ct__foot">${list(socials(), (s) => `<a class="pill pill--ghost" href="${esc(s.url)}">${esc(s.label)}</a>`)}</div>
+  <div class="ct__foot">${list(socials(), (s) => `<a class="pill pill--ghost" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`)}</div>
 </div>`;
 const ct = $('.ct');
 let lastFocus;
@@ -131,7 +131,7 @@ $('#footer').innerHTML = `
       <p class="ftr__btns" data-rise>${btn(C.cta, '#', { cls: 'btn--dark', attrs: 'data-contact' })}${site.cvUrl ? btn(C.cv, site.cvUrl, { cls: 'btn--line', attrs: 'download' }) : ''}</p>
       ${site.contact.email ? `<p class="ftr__mail" data-rise><span>${esc(C.footer.emailLabel)}</span><span class="ftr__copyrow"><a href="mailto:${esc(site.contact.email)}">${esc(site.contact.email)}</a>${copyBtn(site.contact.email)}</span></p>` : ''}</div>
     <div class="ftr__menu" data-rise><p>${esc(C.footer.menu)}</p><a href="${R('/work')}">Trabajos</a><a href="${R('/#sobre-mi')}">Sobre mí</a></div>
-    <div class="ftr__social" data-rise>${list(socials(), (s) => `<a href="${esc(s.url)}">${esc(s.label)} <span aria-hidden="true">↗</span></a>`)}</div>
+    <div class="ftr__social" data-rise>${list(socials(), (s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} <span aria-hidden="true">↗</span></a>`)}</div>
     <div class="ftr__loc" data-rise><p>${esc(site.contact.location || '')}</p><p class="ftr__copy">${esc(C.footer.copyright)}</p></div>
   </div>
   <p class="ftr__name" role="img" aria-label="${esc(C.brand)}" data-rise="escribe"></p>
